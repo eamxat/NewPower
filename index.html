@@ -32,11 +32,6 @@
         background: rgba(0, 0, 0, 0) !important;
         background-color: transparent !important;
     }
-    html[data-bg-video="off"] #bg-video,
-    html[data-bg-video="off"] #bg-video-overlay {
-        opacity: 0 !important;
-        visibility: hidden !important;
-    }
 
     @keyframes pulse-slow {
       0%, 100% { opacity: 1; }
@@ -489,7 +484,7 @@
         box-shadow: 0 0 14px rgba(70, 110, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
 
-    /* --- Icono Planeta (Toggle Video WebM) --- */
+    /* --- Icono Planeta (Toggle Nieve) --- */
     #top-btn-video {
         height: 22px;
         width: 24px;
@@ -850,17 +845,64 @@
     @supports not selector(::-webkit-scrollbar) {
         .search-scroll { scrollbar-width: thin; scrollbar-color: rgba(59, 130, 246, 0.5) transparent; }
     }
+
+    /* =====================================================================
+       LIENZO DE NIEVE: cubre toda la ventana, por encima de la interfaz,
+       transparente y sin capturar clics.
+       ===================================================================== */
+    #snow-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        background: transparent !important;
+        pointer-events: none;
+        z-index: 20;
+    }
+
+    /* =====================================================================
+       ESCALA RESPONSIVA DE LOS PANELES LATERALES (izquierdo y derecho)
+       El chat de xat tiene tamaño fijo, así que NO se escala toda la página:
+       solo los dos paneles, anclados por el lado que mira al chat y creciendo
+       hacia afuera. En el tamaño base (1303x608 o menor) la escala es 1 y todo
+       queda exactamente como el original.
+         --panel-k    = escala resultante (1 hasta --panel-max)
+         --panel-gain = cuánto crece el panel por cada punto que la ventana
+                        supera el tamaño base (1303x608)
+         --panel-max  = escala máxima (el panel izquierdo iguala la altura del chat)
+       ===================================================================== */
+    :root { --panel-k: 1; --panel-gain: 0.75; --panel-max: 1.21; }
+    @supports (scale: calc(1px / 1px)) {
+        :root {
+            --panel-k: clamp(1, calc(1 + var(--panel-gain) * (min(calc(100vw / 1303px), calc(100vh / 608px)) - 1)), var(--panel-max));
+        }
+    }
+    #left-panel  { transform: scale(var(--panel-k, 1)); transform-origin: 100% 18%; }
+    #right-panel { transform: scale(var(--panel-k, 1)); transform-origin: 13% 10%; }
   </style>
+  <script>
+    /* Respaldo para navegadores sin división de unidades en calc(): misma escala calculada con JS */
+    (function () {
+      if (window.CSS && CSS.supports && CSS.supports('scale', 'calc(1px / 1px)')) return;
+      var root = document.documentElement;
+      function fit() {
+        var cs = getComputedStyle(root);
+        var gain = parseFloat(cs.getPropertyValue('--panel-gain')) || 0.75;
+        var max = parseFloat(cs.getPropertyValue('--panel-max')) || 1.21;
+        var s = Math.min(window.innerWidth / 1303, window.innerHeight / 608);
+        root.style.setProperty('--panel-k', Math.max(1, Math.min(max, 1 + gain * (s - 1))));
+      }
+      fit();
+      window.addEventListener('resize', fit);
+    })();
+  </script>
 </head>
 <body class="bg-[#08082e] text-slate-200 h-screen w-screen overflow-hidden font-sans antialiased selection:bg-blue-500/30 select-none flex justify-center m-0 p-0 relative">
 
-  <!-- VIDEO DE FONDO EN LOOP INFINITO -->
-  <video id="bg-video" src="https://raw.githubusercontent.com/eamxat/Images/main/xatvideo.webm" preload="auto" loop muted playsinline class="fixed inset-0 w-full h-full object-cover pointer-events-none z-0">
-    <source src="https://raw.githubusercontent.com/eamxat/Images/main/xatvideo.webm" type="video/webm">
-    <source src="https://cdn.jsdelivr.net/gh/eamxat/Images@main/xatvideo.webm" type="video/webm">
-  </video>
-  <!-- GRADIENT SUTIL AZUL OSCURO SOBRE EL VIDEO PARA REDUCIR EL BRILLO -->
-  <div id="bg-video-overlay" class="fixed inset-0 w-full h-full pointer-events-none z-[1]" style="background: linear-gradient(180deg, rgba(8, 12, 46, 0.45) 0%, rgba(12, 18, 68, 0.55) 100%);"></div>
+  <!-- LIENZO DE NIEVE (transparente, no bloquea clics) -->
+  <canvas id="snow-canvas"></canvas>
 
   <!-- CONTENEDOR MAESTRO ABSOLUTO PIXEL-PERFECT (1303px de área total interactiva) -->
   <div class="relative w-[1303px] h-[608px] z-10">
@@ -931,7 +973,7 @@
             </div>
 
             <!-- Icono Planeta (Activar/Desactivar Video de Fondo) -->
-            <button onclick="window.toggleBgVideo()" id="top-btn-video" aria-pressed="false" title="Activar/Desactivar video de fondo" class="-ml-4 shrink-0">
+            <button onclick="window.toggleSnow()" id="top-btn-video" aria-pressed="false" title="Activar/Desactivar nieve" class="-ml-4 shrink-0">
                 <img src="https://raw.githubusercontent.com/eamxat/Images/58b02c3c849b18523cb211bbb267f21ed42475f1/Planeta.svg" alt="Planeta Video">
             </button>
         </div>
@@ -1758,22 +1800,348 @@
         try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
         window.setTheme(saved && saved.theme === 'light' ? 'light' : 'dark');
         window.setGlass(saved && saved.glass ? saved.glass : 100);
+    })();
+  </script>
+  <!-- EFECTO NIEVE (se activa/desactiva con el icono del planeta) -->
+  <script>
+    (() => {
+      // =========================================
+      // CONFIGURACIÓN PRINCIPAL DE NIEVE REALISTA
+      // =========================================
+      const CONFIG = {
+        // URL del copo de nieve SVG personalizado
+        svgUrl: 'https://raw.githubusercontent.com/eamxat/Images/d7b5123c6de8e9d6acfac9e2a85d5be02c584aeb/snow.svg',
 
-        window.bgVideoEnabled = false;
-        window.toggleBgVideo = function () {
-            window.bgVideoEnabled = !window.bgVideoEnabled;
-            const vid = document.getElementById('bg-video');
-            const vBtn = document.getElementById('top-btn-video');
-            if (window.bgVideoEnabled) {
-                root.removeAttribute('data-bg-video');
-                if (vid) vid.play().catch(function(){});
-                if (vBtn) vBtn.setAttribute('aria-pressed', 'true');
-            } else {
-                root.setAttribute('data-bg-video', 'off');
-                if (vid) vid.pause();
-                if (vBtn) vBtn.setAttribute('aria-pressed', 'false');
-            }
-        };
+        // Cantidad natural de copos (se adapta al tamaño de la pantalla)
+        baseFlakeCount: 155,
+        minFlakeCount: 75,
+        maxFlakeCount: 240,
+
+        // Proporción de copos SVG (18% copos detallados SVG, 82% copos de nieve suaves)
+        svgRatio: 0.18,
+
+        // 3 capas de profundidad con tamaños pequeños y realistas
+        layers: [
+          { weight: 0.52, dotMin: 2.2, dotMax: 5.0, svgMin: 9, svgMax: 14, depthMin: 0.05, depthMax: 0.35, spriteIdx: 0 },
+          { weight: 0.36, dotMin: 5.2, dotMax: 9.5, svgMin: 14, svgMax: 21, depthMin: 0.38, depthMax: 0.72, spriteIdx: 1 },
+          { weight: 0.12, dotMin: 10.0, dotMax: 16.5, svgMin: 21, svgMax: 28, depthMin: 0.75, depthMax: 1.0, spriteIdx: 2 }
+        ],
+
+        // Velocidad de caída (píxeles por segundo) según profundidad
+        minFallSpeed: 24,
+        maxFallSpeed: 82,
+
+        // Rango de desvanecimiento (fade out) en la parte inferior de la pantalla
+        fadeStartMin: 0.70,
+        fadeStartMax: 0.84,
+        fadeEndMin: 0.94,
+        fadeEndMax: 1.0
+      };
+
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let flakes = [];
+      let lastTime = 0;
+      let elapsedTime = 0;
+      let isSnowActive = false; // La nieve inicia apagada: se activa con el clic en el planeta
+      let animationFrameId = null;
+
+      // =========================================
+      // PRE-RENDER DE TEXTURAS DE NIEVE REALISTA
+      // =========================================
+      function createSnowSprite(coreStop, midStop) {
+        const size = 64;
+        const offscreen = document.createElement('canvas');
+        offscreen.width = size;
+        offscreen.height = size;
+        const octx = offscreen.getContext('2d');
+
+        const half = size / 2;
+        const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+        grad.addColorStop(coreStop, 'rgba(255, 255, 255, 0.92)');
+        grad.addColorStop(midStop, 'rgba(238, 247, 255, 0.32)');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+        octx.fillStyle = grad;
+        octx.fillRect(0, 0, size, size);
+        return offscreen;
+      }
+
+      // Texturas por profundidad: lejano (más definido), medio y cercano (suave)
+      const dotSprites = [
+        createSnowSprite(0.45, 0.78),
+        createSnowSprite(0.35, 0.72),
+        createSnowSprite(0.22, 0.62)
+      ];
+
+      // =========================================
+      // CARGA DEL COPO DE NIEVE SVG
+      // =========================================
+      const svgImage = new Image();
+      let svgLoaded = false;
+
+      svgImage.onload = () => { svgLoaded = true; };
+      svgImage.onerror = () => { svgLoaded = false; };
+      svgImage.src = CONFIG.svgUrl;
+
+      function randomRange(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      function pickDepthLayer() {
+        const r = Math.random();
+        let acc = 0;
+        for (let i = 0; i < CONFIG.layers.length; i++) {
+          acc += CONFIG.layers[i].weight;
+          if (r <= acc) return CONFIG.layers[i];
+        }
+        return CONFIG.layers[CONFIG.layers.length - 1];
+      }
+
+      // Brisa global orgánica que cambia suavemente con el tiempo (ráfagas reales)
+      function getGlobalWind(time) {
+        return (
+          Math.sin(time * 0.18) * 14 +
+          Math.sin(time * 0.43 + 1.4) * 7 +
+          Math.cos(time * 0.11) * 5
+        );
+      }
+
+      // =========================================
+      // CLASE PARA CADA COPO DE NIEVE
+      // =========================================
+      class Snowflake {
+        constructor(startRandomY = false) {
+          this.reset(startRandomY);
+        }
+
+        reset(startRandomY = false) {
+          const layer = pickDepthLayer();
+          this.isSvg = Math.random() < CONFIG.svgRatio;
+
+          if (this.isSvg) {
+            this.size = randomRange(layer.svgMin, layer.svgMax);
+          } else {
+            this.size = randomRange(layer.dotMin, layer.dotMax);
+          }
+
+          // Profundidad normalizada (0 = muy lejos, 1 = primer plano)
+          const minS = this.isSvg ? layer.svgMin : layer.dotMin;
+          const maxS = this.isSvg ? layer.svgMax : layer.dotMax;
+          const localRatio = (this.size - minS) / Math.max(0.1, maxS - minS);
+          this.depth = layer.depthMin + localRatio * (layer.depthMax - layer.depthMin);
+
+          // Posición inicial dispersa
+          this.x = randomRange(-40, width + 40);
+          this.y = startRandomY
+            ? randomRange(-30, height * 0.98)
+            : randomRange(-height * 0.25 - this.size, -this.size - 8);
+
+          // Velocidad vertical natural con ligera variación individual
+          const baseSpeed = CONFIG.minFallSpeed + this.depth * (CONFIG.maxFallSpeed - CONFIG.minFallSpeed);
+          this.vy = baseSpeed * randomRange(0.78, 1.22);
+
+          // Física de turbulencia y aleteo (dos armónicos para evitar movimiento robótico)
+          this.windFactor = (0.35 + this.depth * 0.85) * randomRange(0.75, 1.25);
+          this.driftOffset = randomRange(-8, 8);
+          this.flutterAmp1 = randomRange(10, 28) * (0.65 + this.depth * 0.5);
+          this.flutterFreq1 = randomRange(0.55, 1.35);
+          this.flutterPhase1 = randomRange(0, Math.PI * 2);
+
+          this.flutterAmp2 = randomRange(4, 12);
+          this.flutterFreq2 = randomRange(1.4, 2.6);
+          this.flutterPhase2 = randomRange(0, Math.PI * 2);
+
+          // Pequeña fluctuación vertical (el copo planea ligeramente con el aire)
+          this.bobAmp = randomRange(3, 10);
+          this.bobFreq = randomRange(0.8, 1.8);
+          this.bobPhase = randomRange(0, Math.PI * 2);
+
+          // Opacidad base acorde a la distancia
+          this.baseOpacity = this.isSvg
+            ? randomRange(0.50, 0.92) * (0.65 + this.depth * 0.35)
+            : randomRange(0.42, 0.90) * (0.6 + this.depth * 0.4);
+
+          // Zona personalizada de fade-out para que desaparezcan de forma orgánica
+          this.fadeStartRatio = randomRange(CONFIG.fadeStartMin, CONFIG.fadeStartMax);
+          this.fadeEndRatio = randomRange(CONFIG.fadeEndMin, CONFIG.fadeEndMax);
+
+          this.sprite = dotSprites[layer.spriteIdx];
+
+          // Rotación suave para los copos SVG (sin efecto pulse/escala)
+          this.angle = randomRange(0, Math.PI * 2);
+          this.rotationSpeed = randomRange(-0.9, 0.9);
+
+          this.currentOpacity = 0;
+        }
+
+        update(dt, elapsed, globalWind) {
+          // Caída con ligero planeo vertical
+          const verticalFlutter = Math.sin(elapsed * this.bobFreq + this.bobPhase) * this.bobAmp;
+          this.y += Math.max(8, this.vy + verticalFlutter) * dt;
+
+          // Movimiento horizontal realista: brisa global + deriva + doble aleteo sinusoidal
+          const swayVelocity =
+            Math.cos(elapsed * this.flutterFreq1 + this.flutterPhase1) * this.flutterAmp1 +
+            Math.cos(elapsed * this.flutterFreq2 + this.flutterPhase2) * this.flutterAmp2;
+
+          this.x += (globalWind * this.windFactor + this.driftOffset + swayVelocity) * dt;
+
+          if (this.isSvg) {
+            this.angle += this.rotationSpeed * dt;
+          }
+
+          // Cálculo del efecto FADE-IN (borde superior) y FADE-OUT (al caer al fondo)
+          let alphaFactor = 1;
+
+          // Fade-in sutil al entrar por arriba
+          const topFadeZone = Math.max(24, height * 0.06);
+          if (this.y < topFadeZone) {
+            alphaFactor = Math.max(0, Math.min(1, (this.y + this.size) / (topFadeZone + this.size)));
+          }
+
+          // Fade-out suave al acercarse al fondo hasta desaparecer por completo
+          const fadeStartY = height * this.fadeStartRatio;
+          const fadeEndY = height * this.fadeEndRatio;
+          if (this.y > fadeStartY) {
+            const progress = (this.y - fadeStartY) / Math.max(1, fadeEndY - fadeStartY);
+            const t = Math.max(0, Math.min(1, progress));
+            const smoothFade = 1 - (t * t * (3 - 2 * t));
+            alphaFactor *= smoothFade;
+          }
+
+          this.currentOpacity = this.baseOpacity * alphaFactor;
+
+          // Cuando el copo desaparece por completo al caer, reaparece arriba
+          if (this.y >= fadeEndY || this.y - this.size > height) {
+            this.reset(false);
+          }
+
+          // Envolver horizontalmente con margen cómodo
+          const margin = this.size + 40;
+          if (this.x > width + margin) {
+            this.x = -margin;
+          } else if (this.x < -margin) {
+            this.x = width + margin;
+          }
+        }
+
+        draw(context) {
+          if (this.currentOpacity <= 0.005) return;
+
+          const half = this.size / 2;
+          context.save();
+          context.globalAlpha = this.currentOpacity;
+
+          if (this.isSvg && svgLoaded) {
+            context.translate(this.x, this.y);
+            context.rotate(this.angle);
+            context.drawImage(svgImage, -half, -half, this.size, this.size);
+          } else {
+            context.drawImage(this.sprite, this.x - half, this.y - half, this.size, this.size);
+          }
+
+          context.restore();
+        }
+      }
+
+      // =========================================
+      // AJUSTE RESPONSIVO DEL LIENZO Y DENSIDAD
+      // =========================================
+      function getTargetFlakeCount() {
+        const areaFactor = (width * height) / (1280 * 720);
+        const scaled = Math.round(CONFIG.baseFlakeCount * Math.sqrt(areaFactor));
+        return Math.max(CONFIG.minFlakeCount, Math.min(CONFIG.maxFlakeCount, scaled));
+      }
+
+      function syncFlakeCount() {
+        const target = getTargetFlakeCount();
+        while (flakes.length < target) {
+          flakes.push(new Snowflake(true));
+        }
+        if (flakes.length > target) {
+          flakes.length = target;
+        }
+      }
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        syncFlakeCount();
+      }
+
+      // =========================================
+      // BUCLE PRINCIPAL DE ANIMACIÓN
+      // =========================================
+      function animate(timestamp) {
+        if (!isSnowActive) return;
+
+        try {
+          if (!lastTime) lastTime = timestamp;
+          const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+          lastTime = timestamp;
+          elapsedTime += dt;
+
+          // Limpiar lienzo manteniendo el fondo 100% transparente
+          ctx.clearRect(0, 0, width, height);
+
+          const globalWind = getGlobalWind(elapsedTime);
+
+          for (let i = 0; i < flakes.length; i++) {
+            flakes[i].update(dt, elapsedTime, globalWind);
+            flakes[i].draw(ctx);
+          }
+        } catch (err) {
+          console.error('Error en el bucle de nieve:', err);
+        }
+
+        animationFrameId = requestAnimationFrame(animate);
+      }
+
+      // =========================================
+      // ACTIVAR / DESACTIVAR NIEVE (clic en el icono del planeta)
+      // =========================================
+      window.toggleSnow = function () {
+        isSnowActive = !isSnowActive;
+
+        if (isSnowActive) {
+          resizeCanvas();
+          lastTime = 0;
+          animationFrameId = requestAnimationFrame(animate);
+        } else {
+          if (animationFrameId !== null) {
+            cancelAnimationFrame(animationFrameId);
+            animationFrameId = null;
+          }
+          ctx.clearRect(0, 0, width, height);
+        }
+
+        const btn = document.getElementById('top-btn-video');
+        if (btn) btn.setAttribute('aria-pressed', isSnowActive ? 'true' : 'false');
+      };
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        if (!isSnowActive) {
+          ctx.clearRect(0, 0, width, height);
+        }
+      });
+      resizeCanvas();
     })();
   </script>
 </body>
