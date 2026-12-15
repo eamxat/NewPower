@@ -1784,6 +1784,7 @@
         const normalContent = document.getElementById('top-normal-content');
         const resultsWrapper = document.getElementById('search-horizontal-results');
         const resultsContainer = document.getElementById('search-results-container');
+        if (!normalContent || !resultsWrapper || !resultsContainer) return;
         
         resultsContainer.innerHTML = '';
         
@@ -1834,13 +1835,13 @@
             btnElement.classList.replace('bg-slate-800', 'bg-emerald-900/40');
             
             const searchInput = document.getElementById('top-search');
-            searchInput.placeholder = i18n[currentLang].search_copied;
+            if (searchInput) searchInput.placeholder = i18n[currentLang].search_copied;
             
             setTimeout(() => {
                 btnElement.innerHTML = originalHtml;
                 btnElement.classList.replace('border-emerald-500', 'border-slate-600');
                 btnElement.classList.replace('bg-emerald-900/40', 'bg-slate-800');
-                searchInput.placeholder = i18n[currentLang].search_placeholder;
+                if (searchInput) searchInput.placeholder = i18n[currentLang].search_placeholder;
             }, 1200);
         } catch(e) {
             console.error(e);
@@ -2986,7 +2987,7 @@
                     afState.signature = nextSig;
                     fState.acesVisible = afState.list;
                     fState.acesRenderedLang = null;
-                    applyAcesFramesAndSync();
+                    applyAcesFramesOnly();
                 }
                 return;
             }
@@ -3003,11 +3004,11 @@
                 afState.signature = computeAcesFramesSignature(cached);
                 fState.acesVisible = afState.list;
                 fState.acesRenderedLang = null;
-                applyAcesFramesAndSync();
+                applyAcesFramesOnly();
             } else {
                 afState.ok = false;
                 fState.acesVisible = [];
-                applyAcesFramesAndSync();
+                applyAcesFramesOnly();
             }
         }
 
@@ -3353,8 +3354,6 @@
 
             const best = ranked[0];
             if (!best) return null;
-            // Si el mejor candidato tiene señal ACES/frames (score >= 6) o difiere de NewPower (score >= 3), usarlo;
-            // si no, devolver el power más reciente disponible sin quedar vacío.
             return best.power;
         }
 
@@ -3375,13 +3374,13 @@
             const firstSmiley = smilies.length > 0 ? smilies[0].name : '';
             const pawns = extractPawnsList(power, firstSmiley);
 
-            // Imagen principal dinámica de xat: https://gs.xat.com/a_(nombredeaces)_80
-            const spriteBaseName = name || firstSmiley;
-            const dynamicImg = spriteBaseName
-                ? 'https://gs.xat.com/a_(' + encodeURIComponent(spriteBaseName.toLowerCase()) + ')_80'
+            // Imagen principal dinámica de xat basada en el nombre del ACES (sin sustituir por otro smiley como santahat2)
+            const powerSpriteName = (name || firstSmiley || '').toLowerCase();
+            const dynamicImg = powerSpriteName
+                ? 'https://gs.xat.com/a_(' + encodeURIComponent(powerSpriteName) + ')_80'
                 : '';
-            const smileyFallbackImg = firstSmiley
-                ? 'https://s0.xat.com/web_gear/chat/GetStrip8.php?c=a_(' + encodeURIComponent(firstSmiley) + ')_80'
+            const stripFallbackImg = powerSpriteName
+                ? 'https://s0.xat.com/web_gear/chat/GetStrip8.php?c=a_(' + encodeURIComponent(powerSpriteName) + ')_80'
                 : '';
 
             return {
@@ -3394,7 +3393,7 @@
                 released: released,
                 status: status,
                 dynamicImg: dynamicImg,
-                smileyFallbackImg: smileyFallbackImg,
+                stripFallbackImg: stripFallbackImg,
                 smilies: smilies,
                 pawns: pawns
             };
@@ -3452,10 +3451,17 @@
             }
         }
 
+        let acesImgSeq = 0;
+
         function renderAcesLeftPanel(data) {
             const badge = $('aces-status-badge');
+            const imgEl = $('aces-img');
             if (!data) {
                 if (badge) badge.innerHTML = '';
+                if (imgEl) {
+                    imgEl.dataset.acesKey = '';
+                    imgEl.dataset.acesState = '';
+                }
                 setAcesLeftState('message', 'aces_empty', false);
                 return;
             }
@@ -3473,35 +3479,47 @@
                 }
             }
 
-            // Imagen principal dinámica (https://gs.xat.com/a_(nombredeaces)_80) con fallback a smiley y aces.svg
-            const imgEl = $('aces-img');
+            // Imagen principal dinámica del ACES (gs.xat.com -> s0.xat.com con el mismo nombre -> aces.svg)
             if (imgEl) {
-                imgEl.onerror = null;
-                imgEl.className = 'sprite-image';
-                imgEl.alt = data.name || 'Nuevo ACES';
+                const imgKey = (data.id || '') + '|' + (data.name || '') + '|' + (data.dynamicImg || '');
+                if (imgEl.dataset.acesKey !== imgKey || (imgEl.dataset.acesState !== 'loaded' && imgEl.dataset.acesState !== 'loading')) {
+                    const seq = ++acesImgSeq;
+                    imgEl.dataset.acesKey = imgKey;
+                    imgEl.dataset.acesState = 'loading';
+                    imgEl.onload = null;
+                    imgEl.onerror = null;
+                    imgEl.className = 'sprite-image';
+                    imgEl.alt = data.name || 'Nuevo ACES';
 
-                const fallbacks = [];
-                if (data.dynamicImg) fallbacks.push({ url: data.dynamicImg, isSvg: false });
-                if (data.smileyFallbackImg && data.smileyFallbackImg !== data.dynamicImg) {
-                    fallbacks.push({ url: data.smileyFallbackImg, isSvg: false });
-                }
-                fallbacks.push({ url: ACES_SVG_URL, isSvg: true });
-
-                let idx = 0;
-                const tryNext = () => {
-                    if (idx >= fallbacks.length) {
-                        imgEl.style.display = 'none';
-                        return;
+                    const fallbacks = [];
+                    if (data.dynamicImg) fallbacks.push({ url: data.dynamicImg, isSvg: false });
+                    if (data.stripFallbackImg && data.stripFallbackImg !== data.dynamicImg) {
+                        fallbacks.push({ url: data.stripFallbackImg, isSvg: false });
                     }
-                    const current = fallbacks[idx++];
-                    imgEl.className = current.isSvg
-                        ? 'sprite-image !static !w-full !h-full !object-contain p-1.5'
-                        : 'sprite-image';
-                    imgEl.style.display = 'block';
-                    imgEl.src = current.url;
-                };
-                imgEl.onerror = tryNext;
-                tryNext();
+                    fallbacks.push({ url: ACES_SVG_URL, isSvg: true });
+
+                    let idx = 0;
+                    const tryNext = () => {
+                        if (seq !== acesImgSeq) return;
+                        if (idx >= fallbacks.length) {
+                            imgEl.dataset.acesState = 'error';
+                            imgEl.style.display = 'none';
+                            return;
+                        }
+                        const current = fallbacks[idx++];
+                        imgEl.className = current.isSvg
+                            ? 'sprite-image !static !w-full !h-full !object-contain p-1.5'
+                            : 'sprite-image';
+                        imgEl.style.display = 'block';
+                        imgEl.src = current.url;
+                    };
+                    imgEl.onload = () => {
+                        if (seq !== acesImgSeq) return;
+                        imgEl.dataset.acesState = 'loaded';
+                    };
+                    imgEl.onerror = tryNext;
+                    tryNext();
+                }
             }
 
             setRowText('aces-row-id', 'aces-id', data.id);
@@ -3520,7 +3538,7 @@
 
             const search = [];
 
-            // 1. Frames (desde aces-frames.json)
+            // 1. Frames (exclusivamente desde aces-frames.json)
             renderFramesIntoGrid(frames, 'aces-frames-grid');
             fState.acesRenderedLang = currentLang;
             frames.forEach(f => {
@@ -3582,11 +3600,8 @@
             window.switchRightView(targetView);
         }
 
-        function applyAcesFramesAndSync() {
+        function applyAcesFramesOnly() {
             fState.acesVisible = computeAcesFrames();
-            if (aState.data) {
-                renderAcesLeftPanel(aState.data);
-            }
             renderAcesRightPanels(aState.data, fState.acesVisible);
 
             if (window.currentMode === 'aces') {
@@ -3595,6 +3610,13 @@
                 window.apiSearchData = aState.searchData;
                 syncAcesHeaderTabsAndView();
             }
+        }
+
+        function applyAcesFramesAndSync() {
+            if (aState.data) {
+                renderAcesLeftPanel(aState.data);
+            }
+            applyAcesFramesOnly();
         }
 
         async function loadAces(force, silent) {
