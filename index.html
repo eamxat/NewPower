@@ -934,19 +934,31 @@
         box-shadow: 0 0 12px rgba(90, 100, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
-    /* ACES: monocromático blanco / negro (selector de modo NewPower <-> ACES) */
+    /* ACES: mismo efecto y estilo que Smilies/Pawns/Frames en blanco y negro (sin contorno blanco) */
     #top-btn-aces {
-        background: #000;
-        border: 1px solid rgba(255, 255, 255, 0.55);
-        color: #fff;
+        background: rgba(160, 160, 168, 0.08);
+        border: 1px solid rgba(160, 160, 168, 0.25);
+        color: #b4b4be;
         box-shadow: none;
     }
-    #top-btn-aces:hover { background: #1c1c1c; border-color: #fff; }
+    #top-btn-aces:not(.xf-on):hover {
+        background: rgba(160, 160, 168, 0.18);
+        color: #ffffff;
+    }
     #top-btn-aces.xf-on {
-        background: #fff;
-        border-color: #fff;
-        color: #000;
-        box-shadow: 0 0 12px rgba(255, 255, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        background: linear-gradient(180deg, #f4f4f6, #bcbcc4);
+        border: 1px solid rgba(160, 160, 170, 0.55);
+        color: #0a0a0c;
+        box-shadow: 0 0 14px rgba(180, 180, 190, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+    html[data-theme="light"] #top-btn-aces:not(.xf-on) {
+        background: rgba(24, 24, 27, 0.07);
+        border-color: rgba(24, 24, 27, 0.22);
+        color: #27272a;
+    }
+    html[data-theme="light"] #top-btn-aces:not(.xf-on):hover {
+        background: rgba(24, 24, 27, 0.16);
+        color: #09090b;
     }
 
     /* FRAMES: azul (mismo patrón activo/inactivo que Smilies y Pawns) */
@@ -1203,7 +1215,7 @@
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" /></svg>
                     <span data-i18n="aces_back_btn">Volver</span>
                 </button>
-                <button onclick="window.toggleAcesMode()" id="top-btn-aces" data-i18n="aces" aria-pressed="false" class="px-5 py-1 bg-black border border-white rounded-lg text-xs font-bold text-white shadow-sm transition-all">
+                <button onclick="window.toggleAcesMode()" id="top-btn-aces" data-i18n="aces" aria-pressed="false" class="px-5 py-1 border rounded-lg text-xs font-bold shadow-sm transition-all">
                     ACES
                 </button>
                 <button onclick="window.switchRightView('smilies')" id="top-btn-smilies" data-i18n="smilies" class="px-5 py-1 bg-blue-600 border border-blue-500 rounded-lg text-xs font-bold text-white shadow-sm transition-all">
@@ -1270,24 +1282,6 @@
             <button onclick="window.toggleSnow()" id="top-btn-video" aria-pressed="false" title="Activar/Desactivar nieve" class="-ml-4 shrink-0">
                 <img src="https://raw.githubusercontent.com/eamxat/Images/58b02c3c849b18523cb211bbb267f21ed42475f1/Planeta.svg" alt="Planeta Video">
             </button>
-        </div>
-
-        <!-- CONTENIDO BUSCADOR HORIZONTAL (Oculto por defecto, visible al tipear) -->
-        <div id="search-horizontal-results" class="hidden flex-1 items-center gap-3 overflow-hidden h-full px-4 w-full">
-           <span data-i18n="results" class="text-xs text-slate-400 whitespace-nowrap font-semibold shrink-0">Resultados:</span>
-           <div id="search-results-container" class="flex items-center gap-2 flex-1 overflow-x-auto search-scroll h-full pb-1 pt-1">
-               <!-- CHIPS DE RESULTADOS DINÁMICOS -->
-           </div>
-        </div>
-
-        <!-- BUSCADOR INPUT -->
-        <div class="relative w-72 shrink-0 h-[30px] ml-auto">
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-            </div>
-            <input type="text" id="top-search" oninput="window.doTopSearch(this.value)" data-i18n-placeholder="search_placeholder" placeholder="Buscar códigos..." class="block w-full h-full pl-9 pr-3 py-1 border border-slate-700 rounded-lg leading-5 bg-slate-900/80 backdrop-blur-sm text-slate-300 placeholder-slate-500 focus:outline-none focus:bg-slate-800 focus:border-blue-500 transition-colors text-xs shadow-md">
         </div>
     </header>
 
