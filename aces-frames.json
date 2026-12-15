@@ -1,0 +1,75 @@
+{
+"version": 1,
+"frames": [
+{
+"name": "xmaslights",
+"label": "Xmas Lights",
+"image": "https://i0.xat.com/images/avframes/xmaslights.webp",
+"order": 1,
+"enabled": true
+},
+{
+"name": "xmaslightsrounded",
+"label": "Xmas Lights Rounded",
+"image": "https://i0.xat.com/images/avframes/xmaslightsrounded.webp",
+"order": 2,
+"enabled": true
+},
+{
+"name": "santahatred",
+"label": "Santa Hat Red",
+"image": "https://i0.xat.com/images/avframes/santahatred.webp",
+"order": 3,
+"enabled": true
+},
+{
+"name": "santahatblack",
+"label": "Santa Hat Black",
+"image": "https://i0.xat.com/images/avframes/santahatblack.webp",
+"order": 4,
+"enabled": true
+},
+{
+"name": "santahatblue",
+"label": "Santa Hat Blue",
+"image": "https://i0.xat.com/images/avframes/santahatblue.webp",
+"order": 5,
+"enabled": true
+},
+{
+"name": "santahatgreen",
+"label": "Santa Hat Green",
+"image": "https://i0.xat.com/images/avframes/santahatgreen.webp",
+"order": 6,
+"enabled": true
+},
+{
+"name": "santahatpink",
+"label": "Santa Hat Pink",
+"image": "https://i0.xat.com/images/avframes/santahatpink.webp",
+"order": 7,
+"enabled": true
+},
+{
+"name": "santahatpurple",
+"label": "Santa Hat Purple",
+"image": "https://i0.xat.com/images/avframes/santahatpurple.webp",
+"order": 8,
+"enabled": true
+},
+{
+"name": "santahatwhite",
+"label": "Santa Hat White",
+"image": "https://i0.xat.com/images/avframes/santahatwhite.webp",
+"order": 9,
+"enabled": true
+},
+{
+"name": "santahatyellow",
+"label": "Santa Hat Yellow",
+"image": "https://i0.xat.com/images/avframes/santahatyellow.webp",
+"order": 10,
+"enabled": true
+}
+]
+}
