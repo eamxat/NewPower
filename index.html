@@ -898,6 +898,290 @@
       window.addEventListener('resize', fit);
     })();
   </script>
+
+  <style id="xf-extensions-style">
+    /* =====================================================================
+       EXTENSIÓN: ACES + FRAMES
+       ===================================================================== */
+    #top-btn-aces, #top-btn-frames, #top-btn-aces-back {
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        transition: transform .15s ease, filter .15s ease, box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+        border-radius: 9px;
+        font-weight: 600;
+        height: 22px;
+        line-height: 1;
+        padding-top: 0;
+        padding-bottom: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+    #top-btn-aces:active, #top-btn-frames:active, #top-btn-aces-back:active { transform: translateY(1px) scale(0.98); }
+    .xf-hidden { display: none !important; }
+
+    /* Botón discreto de regreso (Back) a Nuevo Power */
+    #top-btn-aces-back {
+        background: linear-gradient(180deg, var(--btn-navy-top), var(--btn-navy-bot));
+        border: 1px solid var(--btn-navy-line);
+        color: var(--btn-ink);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    #top-btn-aces-back:hover {
+        filter: brightness(1.22);
+        box-shadow: 0 0 12px rgba(90, 100, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* ACES: monocromático blanco / negro (selector de modo NewPower <-> ACES) */
+    #top-btn-aces {
+        background: #000;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        color: #fff;
+        box-shadow: none;
+    }
+    #top-btn-aces:hover { background: #1c1c1c; border-color: #fff; }
+    #top-btn-aces.xf-on {
+        background: #fff;
+        border-color: #fff;
+        color: #000;
+        box-shadow: 0 0 12px rgba(255, 255, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    /* FRAMES: azul (mismo patrón activo/inactivo que Smilies y Pawns) */
+    #top-btn-frames {
+        background: rgba(96, 165, 250, 0.07);
+        border: 1px solid rgba(96, 165, 250, 0.25);
+        color: #93c5fd;
+        box-shadow: none;
+    }
+    #top-btn-frames:hover { background: rgba(96, 165, 250, 0.16); color: #bfdbfe; }
+    #top-btn-frames.xf-on {
+        background: linear-gradient(180deg, #7ab8ff, #3b82f6);
+        border: 1px solid rgba(160, 205, 255, 0.65);
+        color: #04152e;
+        box-shadow: 0 0 14px rgba(96, 165, 250, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    html[data-theme="light"] #top-btn-frames:not(.xf-on) { color: #1d4ed8; }
+    /* En modo ACES, ordenar visualmente las pestañas: Back | ACES | Frames | Smilies | Pawns */
+    html[data-mode="aces"] #top-btn-aces-back { order: -1; }
+    html[data-mode="aces"] #top-btn-aces      { order: 0; }
+    html[data-mode="aces"] #top-btn-frames    { order: 1; }
+    html[data-mode="aces"] #top-btn-smilies   { order: 2; }
+    html[data-mode="aces"] #top-btn-pawns     { order: 3; }
+
+    /* ---------------------------------------------------------------------
+       COLUMNA IZQUIERDA ACES (#section-aces-details) — IDÉNTICA A #section-details
+       --------------------------------------------------------------------- */
+    #section-aces-details {
+        max-height: 677px;
+        background: linear-gradient(180deg, rgba(var(--pnl-top), var(--g)), rgba(var(--pnl-bot), var(--g)));
+        border-color: var(--pnl-line);
+        box-shadow: var(--shadow-pnl);
+        -webkit-backdrop-filter: blur(calc((1 - var(--g)) * 14px));
+        backdrop-filter: blur(calc((1 - var(--g)) * 14px));
+    }
+    #section-aces-details h2 {
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+        color: var(--txt-main);
+    }
+    #section-aces-details h2 img,
+    #section-aces-details h2 svg { filter: var(--icon-glow); }
+    #section-aces-details > div:first-child {
+        background: rgba(var(--strip), calc(0.30 * var(--g)));
+        border-color: var(--pnl-line);
+    }
+    #section-aces-details tbody.divide-y > :not([hidden]) ~ :not([hidden]) { border-color: var(--pnl-line); }
+    #section-aces-details th {
+        background: rgba(var(--th-bg), calc(0.55 * var(--g)));
+        color: var(--txt-muted);
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    }
+    #section-aces-details tr:hover { background: var(--row-hover); }
+    #section-aces-details .inline-block.p-1 {
+        background: linear-gradient(180deg, #1c1b80, #121156);
+        border-color: var(--pnl-line);
+    }
+    html[data-theme="light"] #section-aces-details .inline-block.p-1 {
+        background: linear-gradient(180deg, #eef0ff, #d6dbfb);
+    }
+    #section-aces-details .sprite-container { background: var(--deep); }
+    #aces-name { font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif; color: var(--txt-main); }
+    #aces-price {
+        color: #ffd24d;
+        text-shadow: 0 0 12px rgba(255, 200, 60, 0.30);
+    }
+    html[data-theme="light"] #aces-price { color: #a86f00; text-shadow: none; }
+    #aces-status-badge > span {
+        background: linear-gradient(180deg, #2d52c4, #1b3484);
+        border-color: rgba(140, 175, 255, 0.50);
+        color: #fff;
+        box-shadow: 0 0 12px rgba(70, 110, 255, 0.30);
+    }
+    /* Tema claro en columna izquierda ACES (espejo de #section-details) */
+    html[data-theme="light"] #section-aces-details .text-slate-300,
+    html[data-theme="light"] #section-aces-details .text-slate-400 { color: var(--txt-soft); }
+    html[data-theme="light"] #section-aces-details .text-slate-500 { color: var(--txt-muted); }
+    html[data-theme="light"] #section-aces-details .text-white { color: var(--txt-main); }
+    html[data-theme="light"] #aces-id { color: #2b3fb4; }
+    html[data-theme="light"] #aces-store { color: var(--txt-main); }
+
+    /* Estados de carga / error dentro de la tabla ACES */
+    #aces-details-state .xf-retry {
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+        font-weight: 600;
+        font-size: 12px;
+        padding: 6px 18px;
+        border-radius: 9px;
+        background: linear-gradient(180deg, var(--btn-navy-top), var(--btn-navy-bot));
+        color: var(--btn-ink);
+        border: 1px solid var(--btn-navy-line);
+        cursor: pointer;
+        pointer-events: auto;
+    }
+    #aces-details-state .xf-retry:hover { filter: brightness(1.2); }
+
+    /* ---------------------------------------------------------------------
+       COLUMNA DERECHA: FRAMES (NewPower) + FRAMES/SMILIES/PAWNS (ACES)
+       Espejo exacto de #section-smilies, #section-pawns, #smileys-grid y #pawns-grid
+       --------------------------------------------------------------------- */
+    #section-frames,
+    #section-aces-frames,
+    #section-aces-smilies,
+    #section-aces-pawns {
+        background: linear-gradient(180deg, rgba(var(--pnl-top), var(--g)), rgba(var(--pnl-bot), var(--g)));
+        border-color: var(--pnl-line);
+        box-shadow: var(--shadow-pnl);
+        -webkit-backdrop-filter: blur(calc((1 - var(--g)) * 14px));
+        backdrop-filter: blur(calc((1 - var(--g)) * 14px));
+    }
+    #section-frames h2,
+    #section-aces-frames h2,
+    #section-aces-smilies h2,
+    #section-aces-pawns h2 {
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+        color: var(--txt-main);
+    }
+    #section-frames > h2,
+    #section-aces-frames > h2,
+    #section-aces-smilies > h2,
+    #section-aces-pawns > h2 { border-color: var(--pnl-line); }
+
+    #section-frames h2 svg,
+    #section-aces-frames h2 svg { opacity: 0.5; }
+    #section-aces-smilies h2 img { filter: brightness(0) invert(1); opacity: 0.5; }
+    html[data-theme="light"] #section-aces-smilies h2 img { filter: brightness(0); opacity: 0.5; }
+    #section-aces-pawns h2 img { opacity: 0.5; }
+    html[data-theme="light"] #section-aces-pawns h2 img { filter: brightness(0); opacity: 0.5; }
+
+    #section-frames > .flex-1,
+    #section-aces-frames > .flex-1,
+    #section-aces-smilies > .flex-1 { overflow: visible; }
+
+    /* Tarjetas de Frames y ACES Smilies = tarjetas de #smileys-grid */
+    #frames-grid > div,
+    #aces-frames-grid > div,
+    #aces-smileys-grid > div {
+        background: linear-gradient(180deg, rgba(var(--card-top), calc(0.65 * var(--g))), rgba(var(--card-bot), calc(0.85 * var(--g))));
+        border-color: var(--pnl-line);
+        box-shadow: var(--shadow-card);
+        transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+        pointer-events: auto;
+        cursor: pointer;
+    }
+    #frames-grid > div:hover,
+    #aces-frames-grid > div:hover,
+    #aces-smileys-grid > div:hover {
+        border-color: rgba(255, 214, 80, 0.55);
+        box-shadow: 0 0 14px rgba(255, 200, 60, 0.22), var(--shadow-card);
+    }
+    #frames-grid > div > span:first-of-type,
+    #aces-frames-grid > div > span:first-of-type,
+    #aces-smileys-grid > div > span:first-of-type {
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+        font-weight: 600;
+        color: var(--txt-main);
+    }
+    #frames-grid .sprite-container,
+    #aces-frames-grid .sprite-container,
+    #aces-smileys-grid .sprite-container {
+        background: var(--deep);
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    #frames-grid .copyable-code,
+    #aces-frames-grid .copyable-code,
+    #aces-smileys-grid .copyable-code,
+    #aces-pawns-grid .copyable-code {
+        background: linear-gradient(180deg, var(--btn-navy-top), var(--btn-navy-bot));
+        border-color: var(--btn-navy-line);
+        color: var(--txt-input);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        pointer-events: auto;
+        cursor: pointer;
+    }
+    #aces-pawns-grid > div {
+        pointer-events: auto;
+        cursor: pointer;
+    }
+    #frames-grid > div:hover .copyable-code,
+    #aces-frames-grid > div:hover .copyable-code,
+    #aces-smileys-grid > div:hover .copyable-code,
+    #aces-pawns-grid > div:hover .copyable-code {
+        background: linear-gradient(180deg, var(--btn-gold-top), var(--btn-gold-bot));
+        border-color: #f3c63a;
+        color: var(--btn-gold-ink);
+        font-weight: 700;
+        box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    html[data-theme="light"] #frames-grid .text-slate-300,
+    html[data-theme="light"] #aces-frames-grid .text-slate-300,
+    html[data-theme="light"] #aces-smileys-grid .text-slate-300 { color: var(--txt-soft); }
+    html[data-theme="light"] #frames-grid .text-slate-500,
+    html[data-theme="light"] #aces-frames-grid .text-slate-500,
+    html[data-theme="light"] #aces-smileys-grid .text-slate-500 { color: var(--txt-muted); }
+
+    /* Galería libre para ACES Pawns — idéntica a #pawns-grid */
+    #aces-pawns-grid > div {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+    #aces-pawns-grid > div:hover {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+    #aces-pawns-grid > div > span:first-of-type {
+        display: none !important;
+    }
+    #aces-pawns-grid .sprite-container {
+        background: transparent !important;
+        box-shadow: none !important;
+        width: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+    #aces-pawns-grid .sprite-image {
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        max-width: none !important;
+        object-fit: none !important;
+        image-rendering: auto;
+    }
+
+    /* Badge opcional de rareza en Frames */
+    #frames-grid .xf-badge,
+    #aces-frames-grid .xf-badge {
+        position: absolute; right: 4px; bottom: 4px; max-width: calc(100% - 8px);
+        font-size: 9px; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 999px;
+        letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        background: rgba(0, 0, 0, 0.65); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25);
+        pointer-events: none;
+    }
+  </style>
 </head>
 <body class="bg-[#08082e] text-slate-200 h-screen w-screen overflow-hidden font-sans antialiased selection:bg-blue-500/30 select-none flex justify-center m-0 p-0 relative">
 
@@ -915,11 +1199,21 @@
             
             <!-- Pestañas de Navegación -->
             <div class="flex items-center gap-2 bg-slate-900/80 p-1 rounded-xl border border-slate-700 shadow-md backdrop-blur-sm">
+                <button onclick="window.exitAcesMode()" id="top-btn-aces-back" data-i18n-title="aces_back" title="Volver a Nuevo Power" class="xf-hidden px-3 py-1 rounded-lg text-xs font-bold shadow-sm transition-all gap-1">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" /></svg>
+                    <span data-i18n="aces_back_btn">Volver</span>
+                </button>
+                <button onclick="window.toggleAcesMode()" id="top-btn-aces" data-i18n="aces" aria-pressed="false" class="px-5 py-1 bg-black border border-white rounded-lg text-xs font-bold text-white shadow-sm transition-all">
+                    ACES
+                </button>
                 <button onclick="window.switchRightView('smilies')" id="top-btn-smilies" data-i18n="smilies" class="px-5 py-1 bg-blue-600 border border-blue-500 rounded-lg text-xs font-bold text-white shadow-sm transition-all">
                     Smilies
                 </button>
                 <button onclick="window.switchRightView('pawns')" id="top-btn-pawns" data-i18n="pawns" class="px-5 py-1 bg-transparent hover:bg-slate-800 border border-transparent rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all opacity-80">
                     Pawns
+                </button>
+                <button onclick="window.switchRightView('frames')" id="top-btn-frames" data-i18n="frames" class="xf-hidden px-5 py-1 border rounded-lg text-xs font-bold shadow-sm transition-all">
+                    Frames
                 </button>
             </div>
 
@@ -1005,6 +1299,7 @@
             <!-- Escala CSS Exacta que ya mantenías: Ancho interno 380px escalado al 60.2% -> 229px -->
             <div style="width: 380px; transform: scale(0.602); transform-origin: top left; position: absolute; top: 0; left: 0;">
                 
+                <!-- NEWPOWER: DETALLES (INTACTO) -->
                 <section id="section-details" class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 overflow-hidden w-full">
                     <div class="bg-slate-800/50 p-6 border-b border-slate-800 flex items-center justify-between">
                         <h2 class="text-2xl font-bold text-white flex items-center gap-3">
@@ -1066,6 +1361,73 @@
                         </table>
                     </div>
                 </section>
+
+                <!-- ACES: DETALLES (MISMA ESTRUCTURA, DIMENSIONES Y ESTILO QUE NEWPOWER) -->
+                <section id="section-aces-details" class="hidden bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 overflow-hidden w-full">
+                    <div class="bg-slate-800/50 p-6 border-b border-slate-800 flex items-center justify-between">
+                        <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+                            <img src="https://raw.githubusercontent.com/eamxat/Images/5c606840045ef9b45be87c6c3e372347be5a7398/aces.svg" alt="ACES icon" class="h-8 w-8 object-contain shrink-0"> <span data-i18n="aces_title">Nuevo ACES</span>
+                        </h2>
+                        <div id="aces-status-badge"></div>
+                    </div>
+
+                    <!-- Estado de carga / error / vacío -->
+                    <div id="aces-details-state" class="hidden py-16 px-6 text-center"></div>
+
+                    <!-- Tabla principal de ACES (idéntica a #section-details, limitada hasta Lanzamiento) -->
+                    <div id="aces-details-table-wrap" class="overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <tbody id="aces-details-tbody" class="divide-y divide-slate-800 text-base">
+                                <tr id="aces-row-id" class="hover:bg-slate-800/30 transition-colors hidden">
+                                    <th data-i18n="id" class="py-4 px-6 bg-slate-900/50 font-semibold w-1/3 text-slate-400 uppercase text-xs tracking-wider">ID</th>
+                                    <td class="py-4 px-6 font-mono text-blue-300 font-medium" id="aces-id"></td>
+                                </tr>
+                                <tr id="aces-row-img" class="hover:bg-slate-800/30 transition-colors">
+                                    <th data-i18n="aces" class="py-4 px-6 bg-slate-900/50 font-semibold w-1/3 text-slate-400 uppercase text-xs tracking-wider">ACES</th>
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center gap-4">
+                                            <div class="inline-block p-1 bg-slate-800 rounded-xl border border-slate-700 shadow-inner">
+                                                <div id="aces-img-box" class="sprite-container mx-auto bg-slate-900 rounded-lg">
+                                                    <img id="aces-img" alt="Nuevo ACES" class="sprite-image hidden">
+                                                </div>
+                                            </div>
+                                            <div class="relative inline-flex items-center justify-center">
+                                                <img src="https://raw.githubusercontent.com/eamxat/Images/cbdc25a3781998d3c1a442304a77968cc264ad4f/Newicon.svg" alt="New icon" class="h-16 w-16 object-contain new-crystal-icon">
+                                                <span class="new-crystal-sheen"></span>
+                                                <img src="https://raw.githubusercontent.com/eamxat/Images/860f677d5edbde9c4b9d2a08492a76bbb7920334/brillo2.svg" alt="" class="absolute top-1.5 right-0.5 w-6 h-6 object-contain pointer-events-none animate-new-sparkle-top">
+                                                <img src="https://raw.githubusercontent.com/eamxat/Images/860f677d5edbde9c4b9d2a08492a76bbb7920334/brillo2.svg" alt="" class="absolute bottom-1.5 left-0.5 w-5 h-5 object-contain pointer-events-none animate-new-sparkle-bottom">
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr id="aces-row-name" class="hover:bg-slate-800/30 transition-colors hidden">
+                                    <th data-i18n="name" class="py-4 px-6 bg-slate-900/50 font-semibold w-1/3 text-slate-400 uppercase text-xs tracking-wider">Nombre</th>
+                                    <td class="py-4 px-6 font-bold text-white text-xl capitalize tracking-wide" id="aces-name"></td>
+                                </tr>
+                                <tr id="aces-row-desc" class="hover:bg-slate-800/30 transition-colors hidden">
+                                    <th data-i18n="desc" class="py-4 px-6 bg-slate-900/50 font-semibold w-1/3 text-slate-400 uppercase text-xs tracking-wider">Descripción</th>
+                                    <td class="py-4 px-6 text-slate-300 leading-relaxed" id="aces-desc"></td>
+                                </tr>
+                                <tr id="aces-row-store" class="hover:bg-slate-800/30 transition-colors hidden">
+                                    <th data-i18n="store_status" class="py-4 px-6 bg-slate-900/50 font-semibold w-1/3 text-slate-400 uppercase text-xs tracking-wider">Store Status</th>
+                                    <td class="py-4 px-6 font-medium" id="aces-store"></td>
+                                </tr>
+                                <tr id="aces-row-price" class="hover:bg-slate-800/30 transition-colors hidden">
+                                    <th data-i18n="price" class="py-4 px-6 bg-slate-900/50 font-semibold w-1/3 text-slate-400 uppercase text-xs tracking-wider">Precio</th>
+                                    <td class="py-4 px-6 font-extrabold text-emerald-400 text-2xl tracking-tight" id="aces-price"></td>
+                                </tr>
+                                <tr id="aces-row-fairtrade" class="hover:bg-slate-800/30 transition-colors hidden">
+                                    <th data-i18n="fairtrade" class="py-4 px-6 bg-slate-900/50 font-semibold w-1/3 text-slate-400 uppercase text-xs tracking-wider">FairTrade</th>
+                                    <td class="py-4 px-6 font-mono text-slate-300 font-medium" id="aces-fairtrade"></td>
+                                </tr>
+                                <tr id="aces-row-released" class="hover:bg-slate-800/30 transition-colors hidden">
+                                    <th data-i18n="release" class="py-4 px-6 bg-slate-900/50 font-semibold w-1/3 text-slate-400 uppercase text-xs tracking-wider">Lanzamiento</th>
+                                    <td class="py-4 px-6 text-slate-300 font-medium" id="aces-released"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
                 
                 <!-- Firma de diseño EAM96 -->
                 <div class="mt-4 text-center text-xs font-bold tracking-widest text-slate-500/50 uppercase pointer-events-none select-none">
@@ -1093,12 +1455,12 @@
             </div>
         </div>
 
-        <!-- PANEL DERECHO (CUADRO 3: SMILIES/PAWNS) -->
+        <!-- PANEL DERECHO (CUADRO 3: SMILIES/PAWNS/FRAMES) -->
         <aside id="right-panel" class="absolute top-[30px] right-[0px] w-[272px] h-[473px] overflow-hidden pointer-events-none transition-opacity duration-300">
             
             <div id="content" class="hidden w-full h-full" style="width: 340px; transform: scale(0.8); transform-origin: top left; position: absolute; top: 0; left: 0;">
                 
-                <!-- Sección de Smilies -->
+                <!-- NEWPOWER: Sección de Smilies (INTACTA) -->
                 <section id="section-smilies" class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 p-5 w-full h-[590px] flex flex-col">
                     <h2 class="text-xl font-bold text-white mb-4 border-b border-slate-800 pb-3 flex items-center gap-3 shrink-0">
                         <img src="https://raw.githubusercontent.com/eamxat/Images/2dea92e310c648a54e83ac6030569c8a5209d01e/smile.svg" alt="Smile icon" class="h-6 w-6 object-contain"> <span data-i18n="smilies">Smilies</span>
@@ -1109,13 +1471,53 @@
                     </div>
                 </section>
 
-                <!-- Sección de Pawns -->
+                <!-- NEWPOWER: Sección de Pawns (INTACTA) -->
                 <section id="section-pawns" class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 p-5 w-full h-[590px] hidden flex-col">
                     <h2 class="text-xl font-bold text-white mb-4 border-b border-slate-800 pb-3 flex items-center gap-3 shrink-0">
                         <img src="https://raw.githubusercontent.com/eamxat/Images/6c447ca322b75d2a2c26d004175b624913cc3929/pawn.svg" alt="Pawn icon" class="h-6 w-6 object-contain" style="image-rendering: auto;"> <span data-i18n="pawns">Pawns</span>
                     </h2>
                     <div class="flex-1 w-full overflow-hidden">
                         <div id="pawns-grid" class="grid grid-cols-2 gap-3 content-start w-full"></div>
+                    </div>
+                </section>
+
+                <!-- NEWPOWER: Sección de Frames (dinámica: se alimenta de frames.json) -->
+                <section id="section-frames" class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 p-5 w-full h-[590px] hidden flex-col">
+                    <h2 class="text-xl font-bold text-white mb-4 border-b border-slate-800 pb-3 flex items-center gap-3 shrink-0">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5" /><rect x="7.5" y="7.5" width="9" height="9" rx="1.2" /></svg> <span data-i18n="frames">Frames</span>
+                    </h2>
+                    <div class="flex-1 w-full overflow-hidden">
+                        <div id="frames-grid" class="grid grid-cols-2 gap-3 content-start w-full"></div>
+                    </div>
+                </section>
+
+                <!-- ACES: 1. Sección de Frames (imágenes desde aces-frames.json en GitHub) -->
+                <section id="section-aces-frames" class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 p-5 w-full h-[590px] hidden flex-col">
+                    <h2 class="text-xl font-bold text-white mb-4 border-b border-slate-800 pb-3 flex items-center gap-3 shrink-0">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5" /><rect x="7.5" y="7.5" width="9" height="9" rx="1.2" /></svg> <span data-i18n="frames">Frames</span>
+                    </h2>
+                    <div class="flex-1 w-full overflow-hidden">
+                        <div id="aces-frames-grid" class="grid grid-cols-2 gap-3 content-start w-full"></div>
+                    </div>
+                </section>
+
+                <!-- ACES: 2. Sección de Smilies (mismo diseño y tarjetas que NewPower) -->
+                <section id="section-aces-smilies" class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 p-5 w-full h-[590px] hidden flex-col">
+                    <h2 class="text-xl font-bold text-white mb-4 border-b border-slate-800 pb-3 flex items-center gap-3 shrink-0">
+                        <img src="https://raw.githubusercontent.com/eamxat/Images/2dea92e310c648a54e83ac6030569c8a5209d01e/smile.svg" alt="Smile icon" class="h-6 w-6 object-contain"> <span data-i18n="smilies">Smilies</span>
+                    </h2>
+                    <div class="flex-1 w-full overflow-hidden">
+                        <div id="aces-smileys-grid" class="grid grid-cols-2 gap-3 content-start w-full"></div>
+                    </div>
+                </section>
+
+                <!-- ACES: 3. Sección de Pawns (solo visible cuando existan) -->
+                <section id="section-aces-pawns" class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 p-5 w-full h-[590px] hidden flex-col">
+                    <h2 class="text-xl font-bold text-white mb-4 border-b border-slate-800 pb-3 flex items-center gap-3 shrink-0">
+                        <img src="https://raw.githubusercontent.com/eamxat/Images/6c447ca322b75d2a2c26d004175b624913cc3929/pawn.svg" alt="Pawn icon" class="h-6 w-6 object-contain" style="image-rendering: auto;"> <span data-i18n="pawns">Pawns</span>
+                    </h2>
+                    <div class="flex-1 w-full overflow-hidden">
+                        <div id="aces-pawns-grid" class="grid grid-cols-2 gap-3 content-start w-full"></div>
                     </div>
                 </section>
 
@@ -1162,7 +1564,19 @@
             unknown_state: "Estado desconocido",
             no_desc: "Sin descripción disponible.",
             no_smilies: "No se encontraron smilies.",
-            no_pawns: "No se encontraron pawns."
+            no_pawns: "No se encontraron pawns.",
+            aces: "ACES",
+            aces_title: "Nuevo ACES",
+            fairtrade: "FairTrade",
+            categories: "Categorías",
+            frames: "Frames",
+            aces_loading: "Cargando ACES...",
+            aces_error: "No se pudo cargar la información de ACES.",
+            aces_retry: "Reintentar",
+            aces_empty: "No hay información de ACES disponible.",
+            aces_back: "Volver a Nuevo Power",
+            aces_back_btn: "Volver",
+            aces_open: "Ver Nuevo ACES"
         },
         en: {
             smilies: "Smilies",
@@ -1198,7 +1612,19 @@
             unknown_state: "Unknown state",
             no_desc: "No description available.",
             no_smilies: "No smilies found.",
-            no_pawns: "No pawns found."
+            no_pawns: "No pawns found.",
+            aces: "ACES",
+            aces_title: "New ACES",
+            fairtrade: "FairTrade",
+            categories: "Categories",
+            frames: "Frames",
+            aces_loading: "Loading ACES...",
+            aces_error: "Could not load ACES information.",
+            aces_retry: "Retry",
+            aces_empty: "No ACES information available.",
+            aces_back: "Back to New Power",
+            aces_back_btn: "Back",
+            aces_open: "View New ACES"
         }
     };
     
@@ -1307,9 +1733,19 @@
     };
 
     // --- SISTEMA DE PAGINACIÓN ---
+    // Mapa vista -> grid (Smilies/Pawns intactos; Frames y ACES resueltos por extensión)
+    window.getActiveGridId = function() {
+        const v = window.currentRightView;
+        return v === 'smilies' ? 'smileys-grid' : (v === 'frames' ? 'frames-grid' : 'pawns-grid');
+    };
+
     function updatePaginationUI() {
-        const gridId = window.currentRightView === 'smilies' ? 'smileys-grid' : 'pawns-grid';
-        const grid = document.getElementById(gridId);
+        const gridId = window.getActiveGridId();
+        const grid = gridId ? document.getElementById(gridId) : null;
+        if (!grid) {
+            document.getElementById('page-indicator').textContent = '1/1';
+            return;
+        }
         const cards = grid.children;
         const totalItems = cards.length;
         const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
@@ -1331,8 +1767,10 @@
     }
 
     window.nextPage = function() {
-        const gridId = window.currentRightView === 'smilies' ? 'smileys-grid' : 'pawns-grid';
-        const totalItems = document.getElementById(gridId).children.length;
+        const gridId = window.getActiveGridId();
+        const grid = gridId ? document.getElementById(gridId) : null;
+        if (!grid) return;
+        const totalItems = grid.children.length;
         const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
         if (window.currentPage < totalPages - 1) {
             window.currentPage++;
@@ -1472,7 +1910,7 @@
         img.className = "sprite-image !static !w-full !h-full !object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-md";
         
         img.onerror = function() {
-            if (containerElement.id === 'pawns-grid' && this.src.includes('_80')) {
+            if ((containerElement.id === 'pawns-grid' || containerElement.id === 'aces-pawns-grid') && this.src.includes('_80')) {
                 this.src = this.src.replace('_80', '_40');
                 return;
             }
@@ -1589,6 +2027,7 @@
             
             const json = await res.json();
             const item = json.data.latest;
+            window.latestItem = item; // usado por la extensión de Frames (filtro opcional por powerId)
 
             tId.innerHTML = item?.Id || `<span data-i18n="unknown">${i18n[currentLang].unknown}</span>`;
             tName.innerHTML = item?.Name || `<span data-i18n="unknown">${i18n[currentLang].unknown}</span>`;
@@ -1646,6 +2085,7 @@
             }
 
             showView('content');
+            if (typeof window.onXatDataLoaded === 'function') { try { window.onXatDataLoaded(item); } catch (e) { console.error(e); } }
             cargarCountdown();
             updatePaginationUI();
             
@@ -2142,6 +2582,1364 @@
         }
       });
       resizeCanvas();
+    })();
+  </script>
+  <script id="xf-extensions">
+    // =====================================================================
+    // EXTENSIÓN XATFRAME: ACES DINÁMICO + GESTOR INDEPENDIENTE aces-frames.json
+    // - Mantiene NewPower 100% intacto (datos, DOM, estilos y navegación).
+    // - Detecta automáticamente cualquier lanzamiento ACES desde la API
+    //   analizando campos informativos (sin IDs ni nombres fijos).
+    // - Carga los frames de ACES exclusivamente desde aces-frames.json en GitHub.
+    // =====================================================================
+    (function () {
+        'use strict';
+
+        const $ = (id) => document.getElementById(id);
+        const tr = (k) => (i18n[currentLang] && i18n[currentLang][k]) || k;
+
+        // Texto localizable: "texto" | { es: "...", en: "..." }
+        function loc(v) {
+            if (typeof v === 'string') return v;
+            if (v && typeof v === 'object') {
+                const s = v[currentLang] || v.es || v.en || Object.values(v).find(x => typeof x === 'string');
+                return typeof s === 'string' ? s : '';
+            }
+            return (typeof v === 'number') ? String(v) : '';
+        }
+
+        // -------------------------------------------------------------
+        // CONFIGURACIÓN
+        // -------------------------------------------------------------
+        const ACES_URL = 'https://api.xatblog.net/latest';
+        const ACES_SVG_URL = 'https://raw.githubusercontent.com/eamxat/Images/5c606840045ef9b45be87c6c3e372347be5a7398/aces.svg';
+        const ACES_TIMEOUT_MS = 12000;
+        const ACES_CACHE_MS = 60000;
+        const ACES_REFRESH_MS = 300000; // Actualización automática periódica (5 min)
+        // Palabra clave independiente "ACES" (insensible a mayúsculas; evita falsos positivos como spaces/places/faces)
+        const ACES_KEYWORD_RE = /(?:^|[^a-z\u00C0-\u024F])aces(?:$|[^a-z\u00C0-\u024F])/i;
+        // Indicador descriptivo de frames/avframes asociado a lanzamientos ACES
+        const ACES_FRAMES_HINT_RE = /\b(av)?frames?\b/i;
+        // Puede sobrescribirse ANTES de este script con: window.XF_FRAMES_URL = '...'
+        const FRAMES_URL = (typeof window.XF_FRAMES_URL === 'string' && window.XF_FRAMES_URL) ? window.XF_FRAMES_URL : 'frames.json';
+
+        // =============================================================
+        // URL RAW DE GITHUB PARA FRAMES DE ACES (aces-frames.json)
+        // Sustituye TU_USUARIO y TU_REPOSITORIO por los de tu repositorio.
+        // Ejemplo: 'https://raw.githubusercontent.com/eamxat/Images/main/aces-frames.json'
+        // También puede sobrescribirse antes con: window.XF_ACES_FRAMES_URL = '...'
+        // =============================================================
+        const ACES_FRAMES_JSON_URL = (typeof window.XF_ACES_FRAMES_URL === 'string' && window.XF_ACES_FRAMES_URL)
+            ? window.XF_ACES_FRAMES_URL
+            : 'https://raw.githubusercontent.com/TU_USUARIO/TU_REPOSITORIO/main/aces-frames.json';
+        const ACES_FRAMES_LOCAL_FALLBACK_URL = 'aces-frames.json';
+        const ACES_FRAMES_STORAGE_KEY = 'xatframe-aces-frames-cache-v1';
+        const ACES_FRAMES_TIMEOUT_MS = 10000;
+        const ACES_FRAMES_CACHE_MS = 60000;
+
+        // Estado global de modo: 'newpower' | 'aces'
+        window.currentMode = 'newpower';
+        let savedNewPowerView = 'smilies';
+        let savedNewPowerSearchData = [];
+
+        // =============================================================
+        // 1) FRAMES (NewPower: frames.json | ACES: aces-frames.json en GitHub)
+        // =============================================================
+        const fState = {
+            list: [],              // Frames válidos de frames.json (NewPower)
+            npVisible: [],         // Frames aplicables a NewPower
+            acesVisible: [],       // Frames activos de ACES cargados desde aces-frames.json
+            token: 0,
+            ctrl: null,
+            npRenderedLang: null,
+            acesRenderedLang: null,
+            loaded: false
+        };
+
+        // Estado independiente para el gestor externo aces-frames.json
+        const afState = {
+            list: [],              // Frames validados, activos y ordenados desde aces-frames.json
+            version: null,         // Versión reportada en el JSON
+            signature: '',         // Huella para detectar cambios reales sin re-renders innecesarios
+            lastFetched: 0,        // Última consulta exitosa
+            inFlight: false,
+            loaded: false,
+            ok: false,
+            token: 0,
+            ctrl: null
+        };
+
+        function isOff(v) {
+            return v === false || v === 'false' || v === 0 || v === '0';
+        }
+
+        function resolveHttpUrl(raw, base) {
+            if (typeof raw !== 'string' || !raw.trim()) return null;
+            try {
+                const u = new URL(raw.trim(), base || document.baseURI);
+                return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function parseNewPowerFrames(json, jsonUrl) {
+            const root = Array.isArray(json) ? { frames: json } : json;
+            if (!root || typeof root !== 'object' || !Array.isArray(root.frames)) {
+                throw new Error('frames.json: se esperaba { "frames": [ ... ] }');
+            }
+            const settings = (root.settings && typeof root.settings === 'object') ? root.settings : {};
+            let imageBase = (typeof settings.imageBase === 'string') ? settings.imageBase.trim() : '';
+            if (imageBase && !imageBase.endsWith('/')) imageBase += '/';
+
+            const seen = new Set();
+            const out = [];
+            root.frames.forEach((f, idx) => {
+                if (!f || typeof f !== 'object') return;
+                if (isOff(f.enabled)) return;
+
+                const id = (typeof f.id === 'string' || typeof f.id === 'number') ? String(f.id).trim() : '';
+                if (!id || seen.has(id)) return;
+
+                const imgRaw = (typeof f.image === 'string') ? f.image.trim() : '';
+                const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(imgRaw) || imgRaw.startsWith('/');
+                const imgUrl = resolveHttpUrl((imageBase && !isAbsolute) ? imageBase + imgRaw : imgRaw, jsonUrl);
+                if (!imgUrl) return;
+
+                seen.add(id);
+
+                const ord = (typeof f.order === 'number' && isFinite(f.order)) ? f.order
+                          : (typeof f.order === 'string' && f.order.trim() !== '' && isFinite(Number(f.order))) ? Number(f.order)
+                          : Infinity;
+                const powerIds = (Array.isArray(f.powerId) ? f.powerId : (f.powerId != null && f.powerId !== '' ? [f.powerId] : []))
+                    .filter(x => typeof x === 'string' || typeof x === 'number').map(String);
+
+                out.push({
+                    id: id,
+                    name: f.name,
+                    image: imgUrl,
+                    rarity: f.rarity,
+                    description: f.description,
+                    code: (typeof f.code === 'string' && f.code.trim()) ? f.code.trim() : id,
+                    order: ord,
+                    powerIds: powerIds,
+                    isAcesFlag: Boolean(f.aces === true || f.section === 'aces'),
+                    idx: idx
+                });
+            });
+            out.sort((a, b) => (a.order - b.order) || (a.idx - b.idx));
+            return out;
+        }
+
+        function computeNewPowerFrames() {
+            const cur = window.latestItem && window.latestItem.Id != null ? String(window.latestItem.Id) : null;
+            return fState.list.filter(f => {
+                if (f.isAcesFlag && !f.powerIds.length) return false;
+                return !f.powerIds.length || f.powerIds.includes('*') || (cur !== null && f.powerIds.includes(cur));
+            });
+        }
+
+        function renderFramesIntoGrid(items, gridId) {
+            const grid = $(gridId);
+            if (!grid) return;
+            grid.innerHTML = '';
+            items.forEach(f => {
+                const before = grid.children.length;
+                const displayName = loc(f.name) || f.label || f.id;
+                createImageCard(displayName, f.image, f.code, grid);
+                const card = grid.lastElementChild;
+                if (!card || grid.children.length === before) return;
+                const desc = loc(f.description);
+                if (desc) card.title = desc;
+                const rar = loc(f.rarity);
+                const box = card.querySelector('.sprite-container');
+                if (rar && box) {
+                    const b = document.createElement('span');
+                    b.className = 'xf-badge';
+                    b.textContent = rar;
+                    box.appendChild(b);
+                }
+            });
+            if (typeof window.updateTranslations === 'function') window.updateTranslations();
+        }
+
+        function refreshNewPowerFramesUI() {
+            fState.npVisible = computeNewPowerFrames();
+            if (window.currentMode !== 'newpower') return;
+            const has = fState.npVisible.length > 0;
+            const btn = $('top-btn-frames');
+            if (btn) btn.classList.toggle('xf-hidden', !has);
+            if (!has && window.currentRightView === 'frames') {
+                window.switchRightView('smilies');
+                return;
+            }
+            fState.npRenderedLang = null;
+            if (has && window.currentRightView === 'frames') {
+                renderFramesIntoGrid(fState.npVisible, 'frames-grid');
+                fState.npRenderedLang = currentLang;
+                updatePaginationUI();
+            }
+        }
+
+        async function loadFramesJson() {
+            if (fState.ctrl) fState.ctrl.abort();
+            const ctrl = new AbortController();
+            fState.ctrl = ctrl;
+            const token = ++fState.token;
+            try {
+                const url = new URL(FRAMES_URL, document.baseURI).href;
+                const res = await fetch(url, { cache: 'no-cache', signal: ctrl.signal });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const json = await res.json();
+                if (token !== fState.token) return;
+                fState.list = parseNewPowerFrames(json, url);
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+                if (token !== fState.token) return;
+                fState.list = [];
+            }
+            fState.loaded = true;
+            refreshNewPowerFramesUI();
+        }
+
+        // --- GESTOR INDEPENDIENTE DE ACES FRAMES (aces-frames.json) ---
+        function buildNoCacheUrl(rawUrl) {
+            const u = new URL(rawUrl, document.baseURI);
+            u.searchParams.set('_cb', String(Date.now()));
+            return u.href;
+        }
+
+        function parseAcesFramesJson(json, sourceUrl) {
+            if (!json || typeof json !== 'object' || Array.isArray(json) || !Array.isArray(json.frames)) {
+                throw new Error('aces-frames.json inválido: se esperaba un objeto con un array "frames".');
+            }
+
+            const version = (typeof json.version === 'number' || typeof json.version === 'string') ? json.version : 1;
+            const seenNames = new Set();
+            const validFrames = [];
+
+            json.frames.forEach((raw, idx) => {
+                try {
+                    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+                        console.warn('[ACES Frames] Registro #' + idx + ' ignorado (no es un objeto válido).');
+                        return;
+                    }
+
+                    // Mostrar únicamente los frames con enabled: true
+                    if (raw.enabled !== true) return;
+
+                    // Validar identificador único "name"
+                    const nameId = (typeof raw.name === 'string' || typeof raw.name === 'number')
+                        ? String(raw.name).trim()
+                        : '';
+                    if (!nameId) {
+                        console.warn('[ACES Frames] Registro #' + idx + ' ignorado (falta el campo "name").');
+                        return;
+                    }
+
+                    const normKey = nameId.toLowerCase();
+                    if (seenNames.has(normKey)) {
+                        console.warn('[ACES Frames] Duplicado ignorado para name "' + nameId + '".');
+                        return;
+                    }
+
+                    // Validar etiqueta visual "label"
+                    const labelVal = loc(raw.label).trim();
+                    if (!labelVal) {
+                        console.warn('[ACES Frames] Frame "' + nameId + '" ignorado (falta el campo "label").');
+                        return;
+                    }
+
+                    // Validar URL directa de imagen
+                    const imgRaw = typeof raw.image === 'string' ? raw.image.trim() : '';
+                    const imgUrl = resolveHttpUrl(imgRaw, sourceUrl);
+                    if (!imgUrl) {
+                        console.warn('[ACES Frames] Frame "' + nameId + '" ignorado (URL de imagen inválida).');
+                        return;
+                    }
+
+                    // Validar orden numérico (menor a mayor)
+                    const orderNum = (typeof raw.order === 'number' && isFinite(raw.order))
+                        ? raw.order
+                        : (typeof raw.order === 'string' && raw.order.trim() !== '' && isFinite(Number(raw.order)))
+                            ? Number(raw.order)
+                            : Infinity;
+
+                    seenNames.add(normKey);
+                    validFrames.push({
+                        id: nameId,
+                        name: raw.label,
+                        label: labelVal,
+                        code: nameId,
+                        image: imgUrl,
+                        order: orderNum,
+                        idx: idx
+                    });
+                } catch (itemErr) {
+                    console.warn('[ACES Frames] Error procesando registro #' + idx + ':', itemErr);
+                }
+            });
+
+            validFrames.sort((a, b) => (a.order - b.order) || (a.idx - b.idx));
+            return { version: version, frames: validFrames };
+        }
+
+        function computeAcesFramesSignature(parsed) {
+            return String(parsed.version) + '|' + parsed.frames
+                .map(f => f.code + '\u001f' + loc(f.name) + '\u001f' + f.image + '\u001f' + f.order)
+                .join('\u001e');
+        }
+
+        function saveAcesFramesCache(parsed) {
+            try {
+                const payload = {
+                    version: parsed.version,
+                    savedAt: Date.now(),
+                    frames: parsed.frames.map(f => ({
+                        name: f.code,
+                        label: f.name,
+                        image: f.image,
+                        order: isFinite(f.order) ? f.order : 999999,
+                        enabled: true
+                    }))
+                };
+                localStorage.setItem(ACES_FRAMES_STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function readAcesFramesCache() {
+            try {
+                const raw = localStorage.getItem(ACES_FRAMES_STORAGE_KEY);
+                if (!raw) return null;
+                const json = JSON.parse(raw);
+                return parseAcesFramesJson(json, document.baseURI);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function fetchAcesFramesFromUrl(rawUrl, parentSignal) {
+            const localCtrl = new AbortController();
+            const onParentAbort = () => localCtrl.abort();
+            if (parentSignal) {
+                if (parentSignal.aborted) { localCtrl.abort(); }
+                else { parentSignal.addEventListener('abort', onParentAbort, { once: true }); }
+            }
+            const timer = setTimeout(() => localCtrl.abort(), ACES_FRAMES_TIMEOUT_MS);
+            try {
+                const noCacheUrl = buildNoCacheUrl(rawUrl);
+                const res = await fetch(noCacheUrl, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    signal: localCtrl.signal
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const json = await res.json();
+                return parseAcesFramesJson(json, noCacheUrl);
+            } finally {
+                clearTimeout(timer);
+                if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+            }
+        }
+
+        async function loadAcesFramesJson(force, silent) {
+            if (afState.inFlight && !force) return;
+            if (!force && afState.ok && afState.loaded && (Date.now() - afState.lastFetched) < ACES_FRAMES_CACHE_MS) {
+                return;
+            }
+            if (afState.ctrl) afState.ctrl.abort();
+            const ctrl = new AbortController();
+            afState.ctrl = ctrl;
+            afState.inFlight = true;
+            const token = ++afState.token;
+
+            const isPlaceholderUrl = /TU_USUARIO|TU_REPOSITORIO/.test(ACES_FRAMES_JSON_URL);
+            const candidates = [];
+            if (!isPlaceholderUrl) candidates.push(ACES_FRAMES_JSON_URL);
+            if (ACES_FRAMES_LOCAL_FALLBACK_URL && !candidates.includes(ACES_FRAMES_LOCAL_FALLBACK_URL)) {
+                candidates.push(ACES_FRAMES_LOCAL_FALLBACK_URL);
+            }
+            if (isPlaceholderUrl && !silent) {
+                console.info('[ACES Frames] Sustituye ACES_FRAMES_JSON_URL por tu URL Raw de GitHub. Intentando carga desde aces-frames.json local.');
+            }
+
+            let parsed = null;
+            let lastErr = null;
+            for (let i = 0; i < candidates.length; i++) {
+                try {
+                    parsed = await fetchAcesFramesFromUrl(candidates[i], ctrl.signal);
+                    break;
+                } catch (err) {
+                    if (ctrl.signal.aborted && token !== afState.token) return;
+                    lastErr = err;
+                }
+            }
+
+            if (token !== afState.token) return;
+            afState.inFlight = false;
+            afState.ctrl = null;
+            afState.loaded = true;
+
+            if (parsed) {
+                const nextSig = computeAcesFramesSignature(parsed);
+                afState.ok = true;
+                afState.lastFetched = Date.now();
+                afState.version = parsed.version;
+                saveAcesFramesCache(parsed);
+
+                if (nextSig !== afState.signature || fState.acesVisible !== afState.list) {
+                    afState.list = parsed.frames;
+                    afState.signature = nextSig;
+                    fState.acesVisible = afState.list;
+                    fState.acesRenderedLang = null;
+                    applyAcesFramesAndSync();
+                }
+                return;
+            }
+
+            console.warn('[ACES Frames] No se pudo cargar aces-frames.json:', lastErr && lastErr.message ? lastErr.message : lastErr);
+
+            // Conservar últimos datos válidos en memoria; si no existen, intentar respaldo en localStorage
+            if (afState.list.length > 0) return;
+
+            const cached = readAcesFramesCache();
+            if (cached && cached.frames.length > 0) {
+                afState.list = cached.frames;
+                afState.version = cached.version;
+                afState.signature = computeAcesFramesSignature(cached);
+                fState.acesVisible = afState.list;
+                fState.acesRenderedLang = null;
+                applyAcesFramesAndSync();
+            } else {
+                afState.ok = false;
+                fState.acesVisible = [];
+                applyAcesFramesAndSync();
+            }
+        }
+
+        function computeAcesFrames() {
+            // Única fuente de verdad para los frames de ACES: aces-frames.json
+            return afState.list;
+        }
+
+        // =============================================================
+        // 2) ACES DINÁMICO (api.xatblog.net/latest)
+        // =============================================================
+        const aState = {
+            ctrl: null,
+            token: 0,
+            ok: false,
+            inFlight: false,
+            last: 0,
+            data: null,
+            searchData: [],
+            refreshTimer: null,
+            hasFrames: false,
+            hasSmilies: false,
+            hasPawns: false
+        };
+
+        function el(tag, cls, text) {
+            const n = document.createElement(tag);
+            if (cls) n.className = cls;
+            if (text != null) n.textContent = text;
+            return n;
+        }
+
+        function i18nSpan(key, cls) {
+            const s = el('span', cls, tr(key));
+            s.setAttribute('data-i18n', key);
+            return s;
+        }
+
+        function isFalseLike(val) {
+            if (val === false || val === true) return true;
+            if (typeof val === 'string') {
+                const s = val.trim().toLowerCase();
+                return s === 'false' || s === 'true' || s === 'null' || s === 'undefined' || s === '';
+            }
+            return val === null || val === undefined;
+        }
+
+        function extractScalar(obj, keys) {
+            if (!obj || typeof obj !== 'object') return '';
+            for (let i = 0; i < keys.length; i++) {
+                const v = obj[keys[i]];
+                if (typeof v === 'number' && isFinite(v)) return String(v);
+                if (typeof v === 'string' && !isFalseLike(v)) return v.trim();
+            }
+            return '';
+        }
+
+        function extractDescription(power) {
+            if (!power || typeof power !== 'object') return '';
+            const d = power.description || power.descriptions || power.Descriptions || power.desc;
+            if (typeof d === 'string' && !isFalseLike(d)) return d.trim();
+            if (d && typeof d === 'object') {
+                const shortDesc = extractScalar(d, ['short', 'shortDescription', 'short_description', 'en', 'es']);
+                const longDesc = extractScalar(d, ['long', 'longDescription', 'long_description', 'full']);
+                return shortDesc || longDesc || '';
+            }
+            return extractScalar(power, ['shortDescription', 'longDescription', 'summary']);
+        }
+
+        function extractStorePrice(power) {
+            if (!power || typeof power !== 'object') return '';
+            let raw = '';
+            const prices = power.prices || power.Prices || power.price || power.Price;
+            if (typeof prices === 'number' && isFinite(prices) && prices >= 0) {
+                raw = String(prices);
+            } else if (typeof prices === 'string' && !isFalseLike(prices)) {
+                raw = prices.trim();
+            } else if (prices && typeof prices === 'object') {
+                const s = prices.store ?? prices.storePrice ?? prices.store_price ?? prices.xats ?? prices.cost;
+                if (typeof s === 'number' && isFinite(s)) raw = String(s);
+                else if (typeof s === 'string' && !isFalseLike(s)) raw = s.trim();
+            }
+            if (!raw) {
+                const direct = power.storePrice ?? power.store_price ?? power.cost;
+                if (typeof direct === 'number' && isFinite(direct)) raw = String(direct);
+                else if (typeof direct === 'string' && !isFalseLike(direct)) raw = direct.trim();
+            }
+            if (!raw) return '';
+            if (/^\d+(\.\d+)?$/.test(raw)) return raw + ' xats';
+            return raw;
+        }
+
+        function extractFairTrade(power) {
+            if (!power || typeof power !== 'object') return '';
+            const prices = (power.prices && typeof power.prices === 'object') ? power.prices
+                         : (power.Prices && typeof power.Prices === 'object') ? power.Prices
+                         : {};
+            const ft = prices.fairtrade || prices.fairTrade || prices.ft || power.fairtrade || power.fairTrade;
+
+            if (typeof ft === 'string' && !isFalseLike(ft)) return ft.trim();
+            if (typeof ft === 'number' && isFinite(ft)) return ft + ' xats';
+
+            const src = (ft && typeof ft === 'object') ? ft : prices;
+            const minX = src.min_xats ?? src.minXats ?? src.min ?? power.min_xats ?? power.minXats;
+            const maxX = src.max_xats ?? src.maxXats ?? src.max ?? power.max_xats ?? power.maxXats;
+            const minD = src.min_days ?? src.minDays ?? power.min_days ?? power.minDays;
+            const maxD = src.max_days ?? src.maxDays ?? power.max_days ?? power.maxDays;
+
+            const hasNum = (v) => (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.trim() !== '' && isFinite(Number(v)));
+
+            if (hasNum(minX) || hasNum(maxX)) {
+                const a = hasNum(minX) ? Number(minX) : 0;
+                const b = hasNum(maxX) ? Number(maxX) : a;
+                return (a === b ? String(a) : (a + ' - ' + b)) + ' xats';
+            }
+            if (hasNum(minD) || hasNum(maxD)) {
+                const a = hasNum(minD) ? Number(minD) : 0;
+                const b = hasNum(maxD) ? Number(maxD) : a;
+                return (a === b ? String(a) : (a + ' - ' + b)) + ' days';
+            }
+            return '';
+        }
+
+        function extractReleased(power) {
+            if (!power || typeof power !== 'object') return '';
+            const text = extractScalar(power, ['released', 'release', 'releaseDate', 'release_date', 'date']);
+            if (text) return text;
+            const ts = power.released_int ?? power.release_int ?? power.timestamp;
+            if (typeof ts === 'number' && isFinite(ts) && ts > 0) {
+                const ms = ts < 1e12 ? ts * 1000 : ts;
+                const d = new Date(ms);
+                if (!isNaN(d.getTime())) {
+                    const dd = String(d.getDate()).padStart(2, '0');
+                    const mm = String(d.getMonth() + 1).padStart(2, '0');
+                    return dd + '/' + mm + '/' + d.getFullYear();
+                }
+            }
+            return '';
+        }
+
+        function extractSmiliesList(power) {
+            const raw = power.smilies ?? power.smileys ?? power.Smileys ?? power.Smilies;
+            const out = [];
+            const seen = new Set();
+            const addName = (n) => {
+                if (typeof n !== 'string') return;
+                const clean = n.trim().replace(/^\(|\)$/g, '');
+                if (!clean || isFalseLike(clean)) return;
+                const k = clean.toLowerCase();
+                if (seen.has(k)) return;
+                seen.add(k);
+                out.push({
+                    name: clean,
+                    code: '(' + clean + ')',
+                    imgUrl: 'https://s0.xat.com/web_gear/chat/GetStrip8.php?c=a_(' + encodeURIComponent(clean) + ')_80'
+                });
+            };
+
+            if (Array.isArray(raw)) {
+                raw.forEach(item => {
+                    if (typeof item === 'string') addName(item);
+                    else if (item && typeof item === 'object') addName(item.name || item.code || item.smiley);
+                });
+            } else if (typeof raw === 'string' && !isFalseLike(raw)) {
+                raw.split(/[,\s]+/).forEach(addName);
+            } else if (raw && typeof raw === 'object') {
+                Object.values(raw).forEach(v => {
+                    if (typeof v === 'string') addName(v);
+                    else if (v && typeof v === 'object') addName(v.name || v.code);
+                });
+            }
+            return out;
+        }
+
+        function extractPawnsList(power, fallbackSmiley) {
+            const raw = power.pawns ?? power.Pawns ?? power.hats ?? power.Hats;
+            const out = [];
+            const seen = new Set();
+
+            const pushPawn = (name, code, explicitImg) => {
+                const cleanCode = String(code || '').trim().replace(/^\(hat#|\)$/gi, '');
+                const cleanName = String(name || '').trim();
+                if (!cleanCode && !cleanName) return;
+                const finalCode = cleanCode ? '(hat#' + cleanCode + ')' : cleanName;
+                const key = finalCode.toLowerCase();
+                if (seen.has(key)) return;
+                seen.add(key);
+
+                const spriteName = cleanName || fallbackSmiley || cleanCode;
+                const imgUrl = (typeof explicitImg === 'string' && /^https?:\/\//i.test(explicitImg))
+                    ? explicitImg
+                    : 'https://s0.xat.com/web_gear/chat/GetStrip8.php?c=a_(' + encodeURIComponent(spriteName) + ')_80';
+
+                out.push({
+                    name: cleanName || finalCode,
+                    code: finalCode,
+                    imgUrl: imgUrl
+                });
+            };
+
+            if (Array.isArray(raw)) {
+                raw.forEach(item => {
+                    if (!item) return;
+                    if (typeof item === 'string') {
+                        pushPawn(item, item);
+                    } else if (typeof item === 'object') {
+                        const code = item.code ?? item.hat ?? item.hatCode ?? item.id ?? '';
+                        const name = item.name ?? item.pawn ?? item.smiley ?? item.sprite ?? '';
+                        const img = item.image ?? item.img ?? item.url ?? '';
+                        pushPawn(name, code, img);
+                    }
+                });
+            } else if (raw && typeof raw === 'object') {
+                Object.entries(raw).forEach(([k, v]) => {
+                    if (v && typeof v === 'object') {
+                        const code = v.code ?? v.hat ?? v.id ?? k;
+                        const name = v.name ?? v.pawn ?? v.smiley ?? k;
+                        const img = v.image ?? v.img ?? v.url ?? '';
+                        pushPawn(name, code, img);
+                    } else if (typeof v === 'string') {
+                        // Detectar si la clave es el sprite (p1...) o el código hat (hsm)
+                        if (/^p\d/i.test(k) && !/^p\d/i.test(v)) {
+                            pushPawn(k, v);
+                        } else {
+                            pushPawn(v, k);
+                        }
+                    }
+                });
+            }
+            return out;
+        }
+
+        function collectInformativeStrings(obj, out, depth) {
+            if (!obj || depth > 3) return;
+            if (typeof obj === 'string') {
+                if (obj.trim()) out.push(obj.trim());
+                return;
+            }
+            if (Array.isArray(obj)) {
+                obj.forEach(item => collectInformativeStrings(item, out, depth + 1));
+                return;
+            }
+            if (typeof obj === 'object') {
+                Object.keys(obj).forEach(k => {
+                    const v = obj[k];
+                    // Claves booleanas/truthy con la palabra "aces" (ej. { aces: true } en categories/flags)
+                    if (ACES_KEYWORD_RE.test(k) && v && v !== 'false' && v !== '0') {
+                        out.push('ACES');
+                    }
+                    if (typeof v === 'string') {
+                        if (v.trim()) out.push(v.trim());
+                    } else if (v && typeof v === 'object') {
+                        collectInformativeStrings(v, out, depth + 1);
+                    }
+                });
+            }
+        }
+
+        function scoreAcesCandidate(power) {
+            if (!power || typeof power !== 'object') return -1;
+            const texts = [];
+            const fields = [
+                power.name, power.Name, power.title,
+                power.description, power.descriptions, power.Descriptions, power.desc,
+                power.categories, power.category, power.tags, power.flags,
+                power.type, power.store, power.storeStatus, power.store_status,
+                power.url, power.link, power.meta, power.attributes, power.aces
+            ];
+            fields.forEach(f => collectInformativeStrings(f, texts, 0));
+
+            let score = 0;
+            const joined = texts.join(' ');
+            if (power.aces === true || power.is_aces === true || power.isAces === true) {
+                score += 15;
+            }
+            if (ACES_KEYWORD_RE.test(joined)) {
+                score += 10;
+            }
+            if (ACES_FRAMES_HINT_RE.test(joined) || Array.isArray(power.frames) || Array.isArray(power.avframes)) {
+                score += 6;
+            }
+
+            // Desempate respecto al power principal de NewPower
+            const npId = window.latestItem && window.latestItem.Id != null ? String(window.latestItem.Id) : null;
+            const pId = extractScalar(power, ['id', 'Id', 'power_id', 'powerId']);
+            if (npId && pId && pId !== npId) {
+                score += 3;
+            }
+            return score;
+        }
+
+        function extractPowersPool(json) {
+            const pool = [];
+            const pushFrom = (node) => {
+                if (!node) return;
+                if (Array.isArray(node)) {
+                    node.forEach(item => { if (item && typeof item === 'object') pool.push(item); });
+                } else if (typeof node === 'object') {
+                    // Detectar si es un mapa { "759": {...}, "761": {...} } o un objeto power único
+                    const vals = Object.values(node);
+                    const looksLikeMap = vals.length > 0 && vals.every(v => v && typeof v === 'object' && !Array.isArray(v) && ('name' in v || 'Name' in v || 'id' in v || 'Id' in v));
+                    if (looksLikeMap) {
+                        vals.forEach(v => pool.push(v));
+                    } else if ('name' in node || 'Name' in node || 'id' in node || 'Id' in node) {
+                        pool.push(node);
+                    }
+                }
+            };
+
+            if (!json || typeof json !== 'object') return pool;
+            if (json.aces && typeof json.aces === 'object') pushFrom(json.aces);
+            if (json.powers) pushFrom(json.powers);
+            if (json.data && typeof json.data === 'object') {
+                if (json.data.aces) pushFrom(json.data.aces);
+                if (json.data.powers) pushFrom(json.data.powers);
+                if (json.data.latest) pushFrom(json.data.latest);
+            }
+            if (json.latest && typeof json.latest === 'object') pushFrom(json.latest);
+            if (pool.length === 0) pushFrom(json);
+            return pool;
+        }
+
+        function selectAcesPower(json) {
+            if (!json || typeof json !== 'object') throw new Error('Respuesta ACES inválida');
+            if (typeof json.code === 'number' && json.code !== 200) throw new Error('Error API code ' + json.code);
+            if (json.success === false) throw new Error('La API reportó error');
+
+            const pool = extractPowersPool(json);
+            if (pool.length === 0) return null;
+
+            const ranked = pool.map((p, idx) => {
+                const rawId = Number(extractScalar(p, ['id', 'Id', 'power_id', 'powerId']));
+                return {
+                    power: p,
+                    score: scoreAcesCandidate(p),
+                    numId: isFinite(rawId) ? rawId : -1,
+                    idx: idx
+                };
+            });
+
+            // Ordenar por mayor puntuación ACES, luego mayor ID numérico, luego posición más reciente
+            ranked.sort((a, b) => (b.score - a.score) || (b.numId - a.numId) || (b.idx - a.idx));
+
+            const best = ranked[0];
+            if (!best) return null;
+            // Si el mejor candidato tiene señal ACES/frames (score >= 6) o difiere de NewPower (score >= 3), usarlo;
+            // si no, devolver el power más reciente disponible sin quedar vacío.
+            return best.power;
+        }
+
+        function normalizeAcesPower(power) {
+            if (!power || typeof power !== 'object') return null;
+            const id = extractScalar(power, ['id', 'Id', 'power_id', 'powerId']);
+            const name = extractScalar(power, ['name', 'Name', 'title', 'power', 'powerName']);
+            const desc = extractDescription(power);
+            const storeStatus = extractScalar(power, ['storeStatus', 'store_status', 'StoreStatus']);
+            const price = extractStorePrice(power);
+            const fairTrade = extractFairTrade(power);
+            const released = extractReleased(power);
+            const rawStatus = extractScalar(power, ['status', 'Status']);
+            // Nunca mostrar FALSE / TRUE / valores vacíos en el badge de estado
+            const status = (!isFalseLike(rawStatus) && !/^(0|1|n\/a)$/i.test(rawStatus)) ? rawStatus : '';
+
+            const smilies = extractSmiliesList(power);
+            const firstSmiley = smilies.length > 0 ? smilies[0].name : '';
+            const pawns = extractPawnsList(power, firstSmiley);
+
+            // Imagen principal dinámica de xat: https://gs.xat.com/a_(nombredeaces)_80
+            const spriteBaseName = name || firstSmiley;
+            const dynamicImg = spriteBaseName
+                ? 'https://gs.xat.com/a_(' + encodeURIComponent(spriteBaseName.toLowerCase()) + ')_80'
+                : '';
+            const smileyFallbackImg = firstSmiley
+                ? 'https://s0.xat.com/web_gear/chat/GetStrip8.php?c=a_(' + encodeURIComponent(firstSmiley) + ')_80'
+                : '';
+
+            return {
+                id: id,
+                name: name,
+                desc: desc,
+                storeStatus: storeStatus,
+                price: price,
+                fairTrade: fairTrade,
+                released: released,
+                status: status,
+                dynamicImg: dynamicImg,
+                smileyFallbackImg: smileyFallbackImg,
+                smilies: smilies,
+                pawns: pawns
+            };
+        }
+
+        function setAcesLeftState(mode, msgKey, withRetry) {
+            const stateBox = $('aces-details-state');
+            const tableWrap = $('aces-details-table-wrap');
+            if (!stateBox || !tableWrap) return;
+
+            if (mode === 'table') {
+                stateBox.classList.add('hidden');
+                tableWrap.classList.remove('hidden');
+                return;
+            }
+
+            tableWrap.classList.add('hidden');
+            stateBox.classList.remove('hidden');
+            const frag = document.createDocumentFragment();
+
+            if (mode === 'loading') {
+                frag.appendChild(el('div', 'w-10 h-10 mx-auto mb-4 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin'));
+                const p = el('p', 'text-blue-400 text-sm font-semibold uppercase tracking-widest');
+                p.appendChild(i18nSpan('aces_loading'));
+                frag.appendChild(p);
+            } else {
+                const p = el('p', (withRetry ? 'text-red-300/80' : 'text-slate-400 italic') + ' text-sm font-medium mb-5');
+                p.appendChild(i18nSpan(msgKey || 'aces_empty'));
+                frag.appendChild(p);
+                if (withRetry) {
+                    const b = el('button', 'xf-retry');
+                    b.type = 'button';
+                    b.setAttribute('data-i18n', 'aces_retry');
+                    b.textContent = tr('aces_retry');
+                    b.onclick = function (e) {
+                        e.stopPropagation();
+                        loadAces(true, false);
+                    };
+                    frag.appendChild(b);
+                }
+            }
+            stateBox.replaceChildren(frag);
+        }
+
+        function setRowText(rowId, cellId, value) {
+            const row = $(rowId);
+            const cell = $(cellId);
+            if (!row || !cell) return;
+            if (value !== '' && !isFalseLike(value)) {
+                cell.textContent = value;
+                row.classList.remove('hidden');
+            } else {
+                cell.textContent = '';
+                row.classList.add('hidden');
+            }
+        }
+
+        function renderAcesLeftPanel(data) {
+            const badge = $('aces-status-badge');
+            if (!data) {
+                if (badge) badge.innerHTML = '';
+                setAcesLeftState('message', 'aces_empty', false);
+                return;
+            }
+
+            setAcesLeftState('table');
+
+            // Badge de estado (sin FALSE nunca)
+            if (badge) {
+                if (data.status) {
+                    badge.innerHTML = '';
+                    const sp = el('span', 'bg-blue-500/20 text-blue-400 py-1.5 px-4 rounded-full text-xs font-bold tracking-widest uppercase border border-blue-500/30 shadow-sm', data.status);
+                    badge.appendChild(sp);
+                } else {
+                    badge.innerHTML = '';
+                }
+            }
+
+            // Imagen principal dinámica (https://gs.xat.com/a_(nombredeaces)_80) con fallback a smiley y aces.svg
+            const imgEl = $('aces-img');
+            if (imgEl) {
+                imgEl.onerror = null;
+                imgEl.className = 'sprite-image';
+                imgEl.alt = data.name || 'Nuevo ACES';
+
+                const fallbacks = [];
+                if (data.dynamicImg) fallbacks.push({ url: data.dynamicImg, isSvg: false });
+                if (data.smileyFallbackImg && data.smileyFallbackImg !== data.dynamicImg) {
+                    fallbacks.push({ url: data.smileyFallbackImg, isSvg: false });
+                }
+                fallbacks.push({ url: ACES_SVG_URL, isSvg: true });
+
+                let idx = 0;
+                const tryNext = () => {
+                    if (idx >= fallbacks.length) {
+                        imgEl.style.display = 'none';
+                        return;
+                    }
+                    const current = fallbacks[idx++];
+                    imgEl.className = current.isSvg
+                        ? 'sprite-image !static !w-full !h-full !object-contain p-1.5'
+                        : 'sprite-image';
+                    imgEl.style.display = 'block';
+                    imgEl.src = current.url;
+                };
+                imgEl.onerror = tryNext;
+                tryNext();
+            }
+
+            setRowText('aces-row-id', 'aces-id', data.id);
+            setRowText('aces-row-name', 'aces-name', data.name);
+            setRowText('aces-row-desc', 'aces-desc', data.desc);
+            setRowText('aces-row-store', 'aces-store', data.storeStatus);
+            setRowText('aces-row-price', 'aces-price', data.price);
+            setRowText('aces-row-fairtrade', 'aces-fairtrade', data.fairTrade);
+            setRowText('aces-row-released', 'aces-released', data.released);
+        }
+
+        function renderAcesRightPanels(data, framesList) {
+            const frames = Array.isArray(framesList) ? framesList : [];
+            const smilies = (data && Array.isArray(data.smilies)) ? data.smilies : [];
+            const pawns = (data && Array.isArray(data.pawns)) ? data.pawns : [];
+
+            const search = [];
+
+            // 1. Frames (desde aces-frames.json)
+            renderFramesIntoGrid(frames, 'aces-frames-grid');
+            fState.acesRenderedLang = currentLang;
+            frames.forEach(f => {
+                search.push({ type: 'Frame', name: loc(f.name) || f.label || f.id, code: f.code, imgUrl: f.image });
+            });
+
+            // 2. Smilies
+            const sGrid = $('aces-smileys-grid');
+            if (sGrid) {
+                sGrid.innerHTML = '';
+                smilies.forEach(s => {
+                    createImageCard(s.name, s.imgUrl, s.code, sGrid);
+                    search.push({ type: 'Smiley', name: s.name, code: s.code, imgUrl: s.imgUrl });
+                });
+            }
+
+            // 3. Pawns
+            const pGrid = $('aces-pawns-grid');
+            if (pGrid) {
+                pGrid.innerHTML = '';
+                const powerLabel = (data && data.name) ? data.name : 'ACES';
+                pawns.forEach(p => {
+                    createImageCard(powerLabel, p.imgUrl, p.code, pGrid);
+                    search.push({ type: 'Pawn', name: p.name, code: p.code, imgUrl: p.imgUrl });
+                });
+            }
+
+            aState.hasFrames = frames.length > 0;
+            aState.hasSmilies = smilies.length > 0;
+            aState.hasPawns = pawns.length > 0;
+            aState.searchData = search;
+        }
+
+        function syncAcesHeaderTabsAndView() {
+            if (window.currentMode !== 'aces') return;
+
+            const btnF = $('top-btn-frames');
+            const btnS = $('top-btn-smilies');
+            const btnP = $('top-btn-pawns');
+
+            if (btnF) btnF.classList.toggle('xf-hidden', !aState.hasFrames);
+            if (btnS) btnS.classList.toggle('xf-hidden', !aState.hasSmilies);
+            if (btnP) btnP.classList.toggle('xf-hidden', !aState.hasPawns);
+
+            const available = [];
+            if (aState.hasFrames) available.push('frames');
+            if (aState.hasSmilies) available.push('smilies');
+            if (aState.hasPawns) available.push('pawns');
+
+            if (available.length === 0) {
+                hideAllRightSections();
+                deactivateRightTabButtons();
+                const pi = $('page-indicator');
+                if (pi) pi.textContent = '1/1';
+                return;
+            }
+
+            const targetView = available.includes(window.currentRightView) ? window.currentRightView : available[0];
+            window.switchRightView(targetView);
+        }
+
+        function applyAcesFramesAndSync() {
+            fState.acesVisible = computeAcesFrames();
+            if (aState.data) {
+                renderAcesLeftPanel(aState.data);
+            }
+            renderAcesRightPanels(aState.data, fState.acesVisible);
+
+            if (window.currentMode === 'aces') {
+                const cw = $('content');
+                if (cw) cw.classList.remove('hidden');
+                window.apiSearchData = aState.searchData;
+                syncAcesHeaderTabsAndView();
+            }
+        }
+
+        async function loadAces(force, silent) {
+            if (aState.inFlight && !force) return;
+            if (!force && aState.ok && aState.data && (Date.now() - aState.last) < ACES_CACHE_MS) {
+                return;
+            }
+            if (aState.ctrl) aState.ctrl.abort();
+            const ctrl = new AbortController();
+            aState.ctrl = ctrl;
+            aState.inFlight = true;
+            const token = ++aState.token;
+            let timedOut = false;
+            const timer = setTimeout(function () {
+                timedOut = true;
+                ctrl.abort();
+            }, ACES_TIMEOUT_MS);
+
+            if (!silent && !aState.data) {
+                setAcesLeftState('loading');
+            }
+
+            try {
+                const res = await fetch(ACES_URL, {
+                    method: 'GET',
+                    headers: { 'accept': '*/*' },
+                    signal: ctrl.signal
+                });
+                if (!res.ok) throw new Error('Error HTTP ACES: ' + res.status);
+                const json = await res.json();
+                if (token !== aState.token) return;
+
+                const rawPower = selectAcesPower(json);
+                const normalized = normalizeAcesPower(rawPower);
+
+                aState.inFlight = false;
+                aState.ctrl = null;
+
+                if (!normalized) {
+                    if (!aState.data) {
+                        aState.ok = false;
+                        renderAcesLeftPanel(null);
+                        renderAcesRightPanels(null, computeAcesFrames());
+                        if (window.currentMode === 'aces') syncAcesHeaderTabsAndView();
+                    }
+                    return;
+                }
+
+                aState.data = normalized;
+                aState.ok = true;
+                aState.last = Date.now();
+                applyAcesFramesAndSync();
+            } catch (e) {
+                if (token !== aState.token) return;
+                aState.inFlight = false;
+                aState.ctrl = null;
+                if (e && e.name === 'AbortError' && !timedOut) return;
+
+                console.error('Error obteniendo ACES:', e);
+                // Conservar últimos datos válidos si ya existían
+                if (!aState.data) {
+                    aState.ok = false;
+                    setAcesLeftState('message', 'aces_error', true);
+                    renderAcesRightPanels(null, computeAcesFrames());
+                    if (window.currentMode === 'aces') syncAcesHeaderTabsAndView();
+                }
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        // Actualización automática periódica y eficiente (evita llamadas cuando la pestaña está oculta)
+        function startAcesAutoRefresh() {
+            if (aState.refreshTimer) clearInterval(aState.refreshTimer);
+            aState.refreshTimer = setInterval(function () {
+                if (document.visibilityState === 'visible') {
+                    loadAces(true, true);
+                    if (window.currentMode === 'aces') {
+                        loadAcesFramesJson(true, true);
+                    }
+                }
+            }, ACES_REFRESH_MS);
+
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'visible' && (Date.now() - aState.last) >= ACES_REFRESH_MS) {
+                    loadAces(true, true);
+                    if (window.currentMode === 'aces') {
+                        loadAcesFramesJson(true, true);
+                    }
+                }
+            });
+        }
+
+        // =============================================================
+        // 3) CONTROL DE VISTAS Y NAVEGACIÓN (NewPower <-> ACES)
+        // =============================================================
+        const ALL_RIGHT_SECTIONS = [
+            'section-smilies',
+            'section-pawns',
+            'section-frames',
+            'section-aces-frames',
+            'section-aces-smilies',
+            'section-aces-pawns'
+        ];
+
+        function hideAllRightSections() {
+            ALL_RIGHT_SECTIONS.forEach(id => {
+                const s = $(id);
+                if (s) {
+                    s.classList.add('hidden');
+                    s.classList.remove('flex');
+                }
+            });
+        }
+
+        function setBaseTabState(btn, active) {
+            if (!btn) return;
+            if (active) {
+                btn.classList.remove('bg-transparent', 'border-transparent', 'text-slate-400', 'opacity-80', 'hover:bg-slate-800');
+                btn.classList.add('bg-blue-600', 'border-blue-500', 'text-white');
+            } else {
+                btn.classList.remove('bg-blue-600', 'border-blue-500', 'text-white');
+                btn.classList.add('bg-transparent', 'border-transparent', 'text-slate-400', 'opacity-80', 'hover:bg-slate-800');
+            }
+        }
+
+        function deactivateRightTabButtons() {
+            setBaseTabState($('top-btn-smilies'), false);
+            setBaseTabState($('top-btn-pawns'), false);
+            const btnF = $('top-btn-frames');
+            if (btnF) btnF.classList.remove('xf-on');
+        }
+
+        // Resolver grid activo según el modo (NewPower o ACES)
+        const baseGetActiveGridId = window.getActiveGridId;
+        window.getActiveGridId = function () {
+            if (window.currentMode === 'aces') {
+                const v = window.currentRightView;
+                if (v === 'frames') return aState.hasFrames ? 'aces-frames-grid' : null;
+                if (v === 'smilies') return aState.hasSmilies ? 'aces-smileys-grid' : null;
+                if (v === 'pawns') return aState.hasPawns ? 'aces-pawns-grid' : null;
+                return null;
+            }
+            return baseGetActiveGridId();
+        };
+
+        const baseSwitch = window.switchRightView;
+        window.switchRightView = function (view) {
+            // MODO ACES
+            if (window.currentMode === 'aces') {
+                window.currentRightView = view;
+                window.currentPage = 0;
+                hideAllRightSections();
+                deactivateRightTabButtons();
+
+                const secMap = {
+                    frames: 'section-aces-frames',
+                    smilies: 'section-aces-smilies',
+                    pawns: 'section-aces-pawns'
+                };
+                const sec = $(secMap[view]);
+                if (sec) {
+                    sec.classList.remove('hidden');
+                    sec.classList.add('flex');
+                }
+
+                if (view === 'frames') {
+                    const bf = $('top-btn-frames');
+                    if (bf) bf.classList.add('xf-on');
+                    if (fState.acesRenderedLang !== currentLang) {
+                        renderFramesIntoGrid(fState.acesVisible, 'aces-frames-grid');
+                        fState.acesRenderedLang = currentLang;
+                    }
+                    if ((Date.now() - afState.lastFetched) >= ACES_FRAMES_CACHE_MS) {
+                        loadAcesFramesJson(false, true);
+                    }
+                } else if (view === 'smilies') {
+                    setBaseTabState($('top-btn-smilies'), true);
+                } else if (view === 'pawns') {
+                    setBaseTabState($('top-btn-pawns'), true);
+                }
+
+                updatePaginationUI();
+                return;
+            }
+
+            // MODO NEWPOWER (comportamiento original intacto)
+            hideAllRightSections();
+            const btnF = $('top-btn-frames');
+            if (btnF) btnF.classList.remove('xf-on');
+
+            if (view === 'frames') {
+                if (!fState.npVisible.length) return window.switchRightView('smilies');
+                window.currentRightView = 'frames';
+                window.currentPage = 0;
+                deactivateRightTabButtons();
+                const secF = $('section-frames');
+                if (secF) {
+                    secF.classList.remove('hidden');
+                    secF.classList.add('flex');
+                }
+                if (btnF) btnF.classList.add('xf-on');
+                if (fState.npRenderedLang !== currentLang) {
+                    renderFramesIntoGrid(fState.npVisible, 'frames-grid');
+                    fState.npRenderedLang = currentLang;
+                }
+                updatePaginationUI();
+                return;
+            }
+
+            return baseSwitch(view);
+        };
+
+        window.exitAcesMode = function () {
+            if (window.currentMode !== 'aces') return;
+
+            // Cancelar cualquier solicitud pendiente de ACES y liberar bandera inFlight sin dejar eventos activos
+            aState.token++;
+            aState.inFlight = false;
+            if (aState.ctrl) {
+                aState.ctrl.abort();
+                aState.ctrl = null;
+            }
+            afState.token++;
+            afState.inFlight = false;
+            if (afState.ctrl) {
+                afState.ctrl.abort();
+                afState.ctrl = null;
+            }
+
+            window.currentMode = 'newpower';
+            document.documentElement.removeAttribute('data-mode');
+
+            const btnAces = $('top-btn-aces');
+            const btnBack = $('top-btn-aces-back');
+            if (btnAces) {
+                btnAces.classList.remove('xf-on');
+                btnAces.setAttribute('aria-pressed', 'false');
+            }
+            if (btnBack) btnBack.classList.add('xf-hidden');
+
+            // Restaurar paneles izquierdo y derecho de Nuevo Power
+            const secNP = $('section-details');
+            const secAces = $('section-aces-details');
+            if (secAces) secAces.classList.add('hidden');
+            if (secNP) secNP.classList.remove('hidden');
+
+            const btnS = $('top-btn-smilies');
+            const btnP = $('top-btn-pawns');
+            const btnF = $('top-btn-frames');
+            if (btnS) btnS.classList.remove('xf-hidden');
+            if (btnP) btnP.classList.remove('xf-hidden');
+            if (btnF) btnF.classList.toggle('xf-hidden', fState.npVisible.length === 0);
+
+            // Restaurar búsqueda de Nuevo Power
+            window.apiSearchData = savedNewPowerSearchData;
+            const searchInput = $('top-search');
+            if (searchInput && searchInput.value.trim()) {
+                window.doTopSearch(searchInput.value);
+            }
+
+            // Restaurar vista previa de Nuevo Power
+            const targetView = (savedNewPowerView === 'frames' && !fState.npVisible.length) ? 'smilies' : savedNewPowerView;
+            window.switchRightView(targetView);
+        };
+
+        window.toggleAcesMode = function () {
+            if (window.currentMode === 'aces') {
+                window.exitAcesMode();
+                return;
+            }
+
+            // Guardar estado actual de Nuevo Power antes de entrar en ACES
+            savedNewPowerView = window.currentRightView || 'smilies';
+            savedNewPowerSearchData = Array.isArray(window.apiSearchData) ? window.apiSearchData : [];
+
+            window.currentMode = 'aces';
+            document.documentElement.setAttribute('data-mode', 'aces');
+
+            const btnAces = $('top-btn-aces');
+            const btnBack = $('top-btn-aces-back');
+            if (btnAces) {
+                btnAces.classList.add('xf-on');
+                btnAces.setAttribute('aria-pressed', 'true');
+            }
+            if (btnBack) btnBack.classList.remove('xf-hidden');
+
+            // Alternar columna izquierda: ocultar Nuevo Power, mostrar Nuevo ACES
+            const secNP = $('section-details');
+            const secAces = $('section-aces-details');
+            if (secNP) secNP.classList.add('hidden');
+            if (secAces) secAces.classList.remove('hidden');
+
+            const cw = $('content');
+            if (cw) cw.classList.remove('hidden');
+
+            // Sincronizar con datos ya cargados (si existen) y disparar carga/actualización
+            applyAcesFramesAndSync();
+            window.apiSearchData = aState.searchData;
+            const searchInput = $('top-search');
+            if (searchInput && searchInput.value.trim()) {
+                window.doTopSearch(searchInput.value);
+            }
+
+            loadAcesFramesJson(false, false);
+            loadAces(!aState.ok || !aState.data, false);
+        };
+
+        // Re-render de Frames al cambiar de idioma (etiquetas localizables)
+        const baseToggleLang = window.toggleLanguage;
+        window.toggleLanguage = function () {
+            baseToggleLang();
+            if (window.currentMode === 'aces') {
+                if (aState.hasFrames) {
+                    renderFramesIntoGrid(fState.acesVisible, 'aces-frames-grid');
+                    fState.acesRenderedLang = currentLang;
+                    if (window.currentRightView === 'frames') updatePaginationUI();
+                }
+            } else if (fState.npVisible.length) {
+                if (window.currentRightView === 'frames') {
+                    renderFramesIntoGrid(fState.npVisible, 'frames-grid');
+                    fState.npRenderedLang = currentLang;
+                    updatePaginationUI();
+                } else {
+                    fState.npRenderedLang = null;
+                }
+            }
+        };
+
+        // Hook al finalizar cargarDatos() de NewPower
+        window.onXatDataLoaded = function () {
+            savedNewPowerSearchData = Array.isArray(window.apiSearchData) ? window.apiSearchData : [];
+            if (fState.loaded) refreshNewPowerFramesUI();
+        };
+
+        // Inicialización silenciosa
+        loadFramesJson();
+        loadAcesFramesJson(false, true);
+        startAcesAutoRefresh();
     })();
   </script>
 </body>
